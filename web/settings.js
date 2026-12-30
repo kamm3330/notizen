@@ -34,7 +34,7 @@ function adminDialog() {
   live(S.env.linux ? tr('Benutzer & Geräte') : tr('Geräte koppeln'), () => {
     const add = (t, f) => el('button.btn', { onclick: () => pairShow(f, t) }, icon('plus'), tr('Gerät koppeln'));
     if (!S.env.linux) return [S.wlan ? null : el('p.err', {}, tr('Du bist gerade nicht im WLAN. Koppeln und Abgleichen geht nur im WLAN.')), S.peers.map(p => { const i = peerItem(p); i.children[1].append(el('small', {}, p.own ? tr('Dein Gerät: alle Notizen') : p.hub ? tr('Verwaltet deine Notizen') : tr('Gehört {0}: nur geteilte Notizen', p.user))); return i; }),
-      el('h3', {}, tr('Neues Gerät')), el('p.dim', {}, tr('Mit dem PC: Dort unter „Benutzer & Geräte“ auf „Gerät koppeln“ gehen, dann hier den Code eingeben. Zwei Handys gehen auch direkt.')),
+      el('h3', {}, tr('Neues Gerät')), el('p.dim', {}, tr('Mit dem Notizen-Server oder PC: Dort unter „Benutzer & Geräte“ auf „Gerät koppeln“ gehen, dann hier den Code eingeben. Zwei Handys gehen auch direkt.')),
       el('div.act', {}, el('button.btn', { onclick: () => pairKind() }, tr('Code anzeigen')), el('button.btn.main', { onclick: pairJoin }, tr('Code eingeben')))];
     const users = [{ uid: S.uid, name: S.uname || tr('Ich'), me: true }, ...S.contacts];
     return [users.map(u => { const ps = S.peers.filter(p => p.uid === u.uid), mg = !!S.managed[u.uid];
@@ -95,11 +95,22 @@ function settingsDialog() {
       window.Desktop && el('label.chk', {}, el('input', { type: 'checkbox', checked: !!S.autostart, onchange: e => Desktop.autostart(e.target.checked).then(v => { S.autostart = v; }) }), el('span', {}, tr('Beim Anmelden im Hintergrund starten'), el('small', {}, tr('Dann ist der PC immer bereit, wenn das Handy ins WLAN kommt.')))),
       window.Desktop && el('label.chk', {}, el('input', { type: 'checkbox', checked: S.settings.tray !== false, onchange: e => { saveSettings({ tray: e.target.checked }); Desktop.tray(e.target.checked); } }), el('span', {}, tr('Beim Schließen im Hintergrund weiterlaufen'), el('small', {}, tr('Beenden geht über das Symbol in der Leiste.')))),
       window.Desktop && S.settings.tray !== false && el('label.chk', {}, el('input', { type: 'checkbox', checked: S.settings.taskbar !== false, onchange: e => { saveSettings({ taskbar: e.target.checked }); Desktop.taskbar(e.target.checked); } }), el('span', {}, tr('Im Hintergrund in der Taskleiste zeigen'), el('small', {}, tr('Sonst bleibt nur das kleine Symbol neben der Uhr, falls der Desktop eines anzeigt.')))),
+      S.env.docker && !S.env.pwfix && el('div.act', {}, el('button.btn', { onclick: passwordDialog }, icon('key'), tr('Passwort ändern'))),
       el('h3', {}, tr('Zugang für andere Programme (API)')), el('p.dim', {}, tr('Andere Programme im Heimnetz können mit einem Schlüssel Notizen lesen und schreiben. Adresse:') + ' ' + (S.addr[0] ? `http://${S.addr[0]}:${S.port}/api/v1` : tr('kein Netz'))),
       S.tokens.map(t => el('div.item', {}, icon('key'), el('div', {}, t.name, el('small', {}, t.readonly ? tr('Nur lesen') : tr('Lesen und schreiben'))), ib('trash', tr('Zugang löschen'), () => ui('token/remove', { id: t.id }).then(loadState).catch(fail)))),
-      el('div.act', {}, el('button.btn', { onclick: tokenNew }, icon('plus'), tr('Zugang anlegen'))), el('p.dim', {}, tr('Notizen') + ' ' + S.version + ' · MIT')];
+      el('div.act', {}, el('button.btn', { onclick: tokenNew }, icon('plus'), tr('Zugang anlegen'))), el('p.dim', {}, tr('Notizen') + ' · ' + versionText() + ' · MIT')];
   });
   if (window.Desktop) Desktop.autostart().then(v => { if (S.autostart !== v) { S.autostart = v; document.dispatchEvent(new Event('state')); } });
+}
+/**
+ * EN: Changes the password for the browser (Docker).
+ * DE: Ändert das Passwort für den Browser (Docker).
+ * FR: Change le mot de passe du navigateur (Docker).
+ */
+function passwordDialog() {
+  const f = a => el('input', { type: 'password', autocomplete: a, required: true }), alt = f('current-password'), neu = f('new-password'), noch = f('new-password'), err = el('p.err');
+  const c = dialog(tr('Passwort ändern'), el('form', { onsubmit: async e => { e.preventDefault(); if (neu.value !== noch.value) { err.textContent = tr('Die beiden neuen Passwörter sind verschieden.'); return; } try { await ui('password', { alt: alt.value, neu: neu.value }); c(); toast(tr('Passwort geändert')); } catch (x) { err.textContent = trError(x.message); } } },
+    el('label.f', {}, tr('Bisheriges Passwort'), alt), el('label.f', {}, tr('Neues Passwort'), neu), el('label.f', {}, tr('Neues Passwort wiederholen'), noch), err, el('p.dim', {}, tr('Andere Browser müssen sich danach neu anmelden.')), el('div.act', {}, el('button.btn.main', {}, tr('Speichern')))));
 }
 /**
  * EN: Creates an API key.

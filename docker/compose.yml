@@ -4,12 +4,13 @@
 services:
   notizen:
     build: { context: .., dockerfile: docker/Dockerfile }
+    image: notizen:latest
     container_name: notizen
     restart: unless-stopped
     network_mode: host            # EN: lets phones find the computer | DE: damit Handys den Rechner finden | FR: pour que les téléphones trouvent l'ordinateur
     environment:
       NOTIZEN_NAME: Notizen-Server
-      NOTIZEN_PASSWORT: ""        # EN: empty = random, see "docker logs notizen" | DE: leer = zufällig, siehe Logs | FR: vide = aléatoire, voir les logs
+      NOTIZEN_PASSWORT: ""        # EN: empty = random, see "docker logs notizen", can be changed in the settings | DE: leer = zufällig, siehe Logs, in den Einstellungen änderbar | FR: vide = aléatoire, voir les logs, modifiable dans les réglages
       TZ: Europe/Berlin
     volumes: [ "notizen-daten:/daten" ]
 volumes: { notizen-daten: {} }

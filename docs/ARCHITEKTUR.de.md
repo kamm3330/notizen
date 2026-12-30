@@ -86,5 +86,6 @@ Der deutsche Text ist der Schlüssel: `tr('Speichern')`. Text ändern oder ergä
 | `test/ui_test.py ORDNER a\|b`, `test/ui_neu.py ORDNER` | Oberfläche in Chromium, mit Bildschirmfotos |
 | `test/ui_lang.py ORDNER PORT fr en` | Sprachen: deutsche Reste, abgeschnittene Texte |
 | `test/api_test.sh ADRESSE PASSWORT` | API und Anmeldung eines Docker-Servers |
+| `test/ui_docker.py ORDNER`, `test/docker_sync.py PORT PASSWORT`, `test/firefox.py …` | Docker-Betrieb: Anmeldung und Passwort, zwei Handys über den Server, Firefox (nur mit leerem Testserver) |
 
 Nützliche Variablen: `NOTIZEN_DATEN` Datenordner, `NOTIZEN_SPRACHE` Sprache, `NOTIZEN_NAME` Gerätename und `NOTIZEN_PASSWORT` Passwort (Docker).

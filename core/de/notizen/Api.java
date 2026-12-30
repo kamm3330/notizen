@@ -156,7 +156,7 @@ public class Api implements Http.Handler {
         String[] s = p.split("/");
         String m = q.method.equals("HEAD") ? "GET" : q.method;
         if (p.equals("info") && m.equals("GET"))
-            return json(new JSONObject().put("app", "notizen").put("api", 1).put("version", Core.VERSION).put("device", core.state.optString("name")).put("user", core.state.optString("uname")).put("seq", core.seq));
+            return json(new JSONObject().put("app", "notizen").put("api", 1).put("version", Core.VERSION).put("date", Core.DATE).put("device", core.state.optString("name")).put("user", core.state.optString("uname")).put("seq", core.seq));
         if (p.equals("changes") && m.equals("GET")) {
             long since = num(q, "since"), end = System.currentTimeMillis() + Math.min(25, q.query.containsKey("wait") ? num(q, "wait") : 25) * 1000;
             synchronized (core) {
@@ -279,6 +279,24 @@ public class Api implements Http.Handler {
                 }
                 core.changed(b.has("uname") || b.has("name"));
                 return json(state());
+            // EN: only with password login (Docker); a new password logs out all other browsers
+            // DE: nur mit Passwort-Anmeldung (Docker); ein neues Passwort meldet alle anderen Browser ab
+            // FR: seulement avec connexion par mot de passe (Docker) ; un nouveau mot de passe déconnecte les autres navigateurs
+            case "password": {
+                String neu = b.getString("neu");
+                if (password == null || env.optBoolean("pwfix")) throw new Http.Err(400, "Das Passwort wird hier nicht verwaltet");
+                if (!eq(b.getString("alt"), password)) throw new Http.Err(403, "Das bisherige Passwort stimmt nicht");
+                if (neu.length() < 6) throw new Http.Err(400, "Das neue Passwort braucht mindestens 6 Zeichen");
+                synchronized (core) { core.state.put("webpw", neu).put("ui", Core.rnd(24)); core.saveState(); password = neu; }
+                Http.Res r = json(new JSONObject().put("ok", true));
+                r.head.put("Set-Cookie", enter().head.get("Set-Cookie"));
+                return r;
+            }
+            case "logout": {
+                Http.Res r = json(new JSONObject().put("ok", true));
+                r.head.put("Set-Cookie", "notizen=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0");
+                return r;
+            }
             case "sync": sync.hello(); return json(new JSONObject().put("reached", sync.syncAll()).put("wlan", sync.net.ok()));
             case "scan": return json(new JSONObject().put("devices", sync.scan(null, 2000)));
             case "pair/open": return json(sync.openPairing(b.optString("for", "own")));
@@ -330,7 +348,7 @@ public class Api implements Http.Handler {
             }
             JSONArray t = core.state.getJSONArray("tokens");
             for (int i = 0; i < t.length(); i++) { JSONObject c = Merge.copy(t.getJSONObject(i)); c.remove("hash"); ts.put(c); }
-            return new JSONObject().put("version", Core.VERSION).put("dev", core.dev()).put("name", core.state.optString("name")).put("uid", core.uid()).put("uname", core.state.optString("uname"))
+            return new JSONObject().put("version", Core.VERSION).put("date", Core.DATE).put("dev", core.dev()).put("name", core.state.optString("name")).put("uid", core.uid()).put("uname", core.state.optString("uname"))
                     .put("ringing", Reminders.ringing(core)).put("contacts", core.contacts()).put("managed", core.state.has("managed") ? Merge.copy(core.obj("managed")) : new JSONObject()).put("peers", ps).put("settings", Merge.copy(core.settings())).put("tokens", ts).put("labels", labels()).put("seq", core.seq)
                     .put("port", sync.port).put("addr", new JSONArray(Sync.addresses())).put("wlan", sync.net.ok()).put("env", Merge.copy(env)).put("pairOpen", sync.pairOpen()).put("lastPaired", sync.lastPaired);
         }

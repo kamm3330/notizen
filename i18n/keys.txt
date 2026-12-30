@@ -214,7 +214,7 @@ Dein Gerät: alle Notizen
 Verwaltet deine Notizen
 Gehört {0}: nur geteilte Notizen
 Neues Gerät
-Mit dem PC: Dort unter „Benutzer & Geräte“ auf „Gerät koppeln“ gehen, dann hier den Code eingeben. Zwei Handys gehen auch direkt.
+Mit dem Notizen-Server oder PC: Dort unter „Benutzer & Geräte“ auf „Gerät koppeln“ gehen, dann hier den Code eingeben. Zwei Handys gehen auch direkt.
 Code anzeigen
 Code eingeben
 Das bist du. Deine Geräte haben alle Notizen.
@@ -382,3 +382,15 @@ Termin
 Der Termin konnte nicht gespeichert werden
 Worum geht es?
 Die Prüfung geht auf diesem Gerät nicht, seine Android-WebView ist zu alt.
+Abmelden
+Version {0} vom {1}
+Passwort ändern
+Die beiden neuen Passwörter sind verschieden.
+Passwort geändert
+Bisheriges Passwort
+Neues Passwort
+Neues Passwort wiederholen
+Andere Browser müssen sich danach neu anmelden.
+Das Passwort wird hier nicht verwaltet
+Das bisherige Passwort stimmt nicht
+Das neue Passwort braucht mindestens 6 Zeichen

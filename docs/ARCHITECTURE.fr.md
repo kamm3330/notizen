@@ -86,5 +86,6 @@ Le texte allemand est la clé : `tr('Speichern')`. Pour modifier ou ajouter un t
 | `test/ui_test.py DOSSIER a\|b`, `test/ui_neu.py DOSSIER` | interface dans Chromium, avec captures d'écran |
 | `test/ui_lang.py DOSSIER PORT fr en` | langues : restes allemands, textes coupés |
 | `test/api_test.sh ADRESSE MOT_DE_PASSE` | API et connexion d'un serveur Docker |
+| `test/ui_docker.py DOSSIER`, `test/docker_sync.py PORT MOT_DE_PASSE`, `test/firefox.py …` | mode Docker : connexion et mot de passe, deux téléphones via le serveur, Firefox (serveur de test vide uniquement) |
 
 Variables utiles : `NOTIZEN_DATEN` dossier de données, `NOTIZEN_SPRACHE` langue, `NOTIZEN_NAME` nom de l'appareil et `NOTIZEN_PASSWORT` mot de passe (Docker).

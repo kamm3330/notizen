@@ -16,7 +16,7 @@ import java.util.zip.*;
  *     réglages). Les méthodes qui modifient sont synchronisées.
  */
 public class Core {
-    public static final String VERSION = "1.1.3";
+    public static final String VERSION = "1.2.0", DATE = "2026-12-30";
     public final File dir, notesDir, blobDir;
     public final Map<String, JSONObject> notes = new HashMap<>();
     public JSONObject state;

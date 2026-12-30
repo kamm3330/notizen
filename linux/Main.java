@@ -40,6 +40,7 @@ public class Main {
         api.env.put("linux", System.getenv("NOTIZEN_ALS_HANDY") == null /* tests only | nur für Tests | tests uniquement */).put("docker", docker);
         if (docker) {
             String pw = System.getenv("NOTIZEN_PASSWORT");
+            api.env.put("pwfix", pw != null && !pw.isEmpty());
             if (pw == null || pw.isEmpty()) {
                 pw = core.state.optString("webpw");
                 if (pw.isEmpty()) { pw = Core.rnd(5); core.state.put("webpw", pw); core.saveState(); }
@@ -54,6 +55,10 @@ public class Main {
             for (;;) try {
                 Thread.sleep(3000);
                 for (org.json.JSONObject n : Reminders.take(core, System.currentTimeMillis())) {
+                    // EN: no window to report to, and no note titles in the Docker log
+                    // DE: kein Fenster zum Melden, und keine Notiztitel im Docker-Protokoll
+                    // FR: pas de fenêtre à avertir, et pas de titres de notes dans le journal Docker
+                    if (docker) continue;
                     Lang l = api.lang(System.getenv("NOTIZEN_SPRACHE"));
                     System.out.println("ERINNERUNG " + new org.json.JSONObject().put("id", n.getString("id")).put("title", Reminders.title(n, l)).put("body", Reminders.text(n, l)));
                 }

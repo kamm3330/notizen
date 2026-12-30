@@ -214,7 +214,7 @@ Your device: all notes
 Manages your notes
 Belongs to {0}: shared notes only
 New device
-With the PC: go to “Users & devices” and “Pair device” there, then enter the code here. Two phones can also be paired directly.
+With the Notes server or PC: go to “Users & devices” and “Pair device” there, then enter the code here. Two phones can also be paired directly.
 Show code
 Enter code
 This is you. Your devices have all notes.
@@ -382,3 +382,15 @@ Appointment
 The appointment could not be saved
 What is it about?
 Spell checking does not work on this device, its Android WebView is too old.
+Log out
+Version {0} of {1}
+Change password
+The two new passwords are different.
+Password changed
+Current password
+New password
+Repeat new password
+Other browsers have to log in again afterwards.
+The password is not managed here
+The current password is wrong
+The new password needs at least 6 characters

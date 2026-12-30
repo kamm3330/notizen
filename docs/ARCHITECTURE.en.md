@@ -86,5 +86,6 @@ The German text is the key: `tr('Speichern')`. To change or add a text:
 | `test/ui_test.py FOLDER a\|b`, `test/ui_neu.py FOLDER` | interface in Chromium, with screenshots |
 | `test/ui_lang.py FOLDER PORT fr en` | languages: German leftovers, clipped texts |
 | `test/api_test.sh ADDRESS PASSWORD` | API and login of a Docker server |
+| `test/ui_docker.py FOLDER`, `test/docker_sync.py PORT PASSWORD`, `test/firefox.py …` | Docker mode: login and password, two phones via the server, Firefox (empty test server only) |
 
 Useful variables: `NOTIZEN_DATEN` data folder, `NOTIZEN_SPRACHE` language, `NOTIZEN_NAME` device name and `NOTIZEN_PASSWORT` password (Docker).

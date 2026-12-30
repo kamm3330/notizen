@@ -113,10 +113,27 @@ function drawSide() {
   else $('side').append(el('button', { onclick: () => { $('app').classList.remove('nav'); adminDialog(); } }, icon('phone'), tr('Geräte koppeln')));
   $('side').append(el('button', { onclick: () => { $('app').classList.remove('nav'); settingsDialog(); } }, icon('gear'), tr('Einstellungen')));
   if (window.Desktop) $('side').append(el('button', { onclick: async () => { await save(); Desktop.quit(); } }, icon('quit'), tr('Beenden')));
+  if (S.env.docker) $('side').append(el('button', { onclick: async () => { await save(); try { await ui('logout'); location.reload(); } catch (e) { fail(e); } } }, icon('quit'), tr('Abmelden')));
+  $('side').append(el('p.ver', {}, versionText()));
 }
+/**
+ * EN: Version and date of the program.
+ * DE: Version und Datum des Programms.
+ * FR: Version et date du programme.
+ */
+const versionText = () => { const d = new Date(S.date + 'T12:00').toLocaleDateString(LANG.code, { day: '2-digit', month: '2-digit', year: 'numeric' }); return tr('Version {0} vom {1}', S.version, d); };
 function drawSync() {
   const b = $('syncbtn'), on = S.peers.filter(p => p.online).length;
   b.className = 'ic ' + (on ? 'ok' : 'off'); b.title = !S.peers.length ? tr('Noch kein Gerät gekoppelt') : !S.wlan ? tr('Nicht im WLAN') : on ? tr('Verbunden: {0} von {1}', on, S.peers.length) : tr('Kein Gerät erreichbar'); b.setAttribute('aria-label', tr('Abgleich') + ': ' + b.title);
+}
+/**
+ * EN: Copies text; over plain http the browser offers no clipboard, so via a hidden field.
+ * DE: Kopiert Text; über einfaches http bietet der Browser keine Zwischenablage, dann über ein verstecktes Feld.
+ * FR: Copie du texte ; en http simple, le navigateur n'offre pas de presse-papiers, donc via un champ caché.
+ */
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(fail);
+  const f = el('textarea', { value: t }); f.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(f); f.select(); document.execCommand('copy'); f.remove();
 }
 let listRun = 0;
 /**
@@ -436,7 +453,7 @@ function noteMenu() {
   const n = E.note, plain = () => ($('title').value + '\n' + textOf(E.ed.get())).trim();
   menu(tr('Notiz'), [['tag', tr('Labels'), async () => { await save(); E.id ? labelDialog([E.id]) : toast(tr('Die Notiz ist noch leer')); }],
     window.Android && ['send', tr('An andere App senden'), () => Android.share($('title').value, textOf(E.ed.get()), E.ed.get().filter(b => b.img).map(b => b.img).join(','))],
-    ['copy', tr('Text kopieren'), () => { if (window.Android) Android.copy(plain()); else navigator.clipboard.writeText(plain()).catch(fail); toast(tr('Kopiert')); }],
+    ['copy', tr('Text kopieren'), () => { if (window.Android) Android.copy(plain()); else copyText(plain()); toast(tr('Kopiert')); }],
     ['note', tr('Duplizieren'), async () => { await save(); if (!E.id) return; const { title, blocks, color, bg, size, font, labels } = E.note, bl = E.ed.get(); try { const r = await api('POST', 'notes', { title: title + ' (' + tr('Kopie') + ')', blocks: bl, color, bg, size, font, labels }); await openNote(r.id); } catch (e) { fail(e); } }],
     ['check', tr('Abgehakte Zeilen entfernen'), () => { const l = E.ed.get(); E.ed.undoS.push(E.ed.last); E.ed.load(l.filter(b => !b.done), true); mark(); }],
     [n.archived ? 'unarchive' : 'archive', n.archived ? tr('Aus dem Archiv holen') : tr('Archivieren'), async () => { await save(); if (E.id) { const id = E.id; await setNote({ archived: !n.archived }); E.touched = false; await closeEditor(true); if (n.archived) toast(tr('Archiviert'), tr('Rückgängig'), () => undoTrash([id], {})); } }],

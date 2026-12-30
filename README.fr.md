@@ -15,13 +15,13 @@ Application de notes pour Android et Linux qui se synchronise uniquement dans vo
 - **En plus sous Linux :** sauvegarde (quotidienne et manuelle) et impression : 3 × 3 notes par feuille A4, les longues notes occupent jusqu'à une colonne entière ; aussi en PDF
 - **API** pour d'autres programmes : [docs/API.fr.md](docs/API.fr.md), structure du code : [docs/ARCHITECTURE.fr.md](docs/ARCHITECTURE.fr.md)
 
-**Téléchargement :** APK et AppImages dans [Releases](https://github.com/kamm3330/notizen/releases/latest). Android 8 ou plus récent, y compris les boîtiers TV avec une ancienne WebView (sans correction orthographique).
+**Téléchargement :** APK et image Docker dans [Releases](https://github.com/kamm3330/notizen/releases/latest). Les dernières AppImages se trouvent dans [1.1.3](https://github.com/kamm3330/notizen/releases/tag/v1.1.3) ; le conteneur Docker les remplace. Android 8 ou plus récent, y compris les boîtiers TV avec une ancienne WebView (sans correction orthographique).
 
 ![Notizen sous Linux](docs/pc.png)
 
 ## Installation
 
-1. Linux : `chmod +x Notizen-1.1.3-x86_64.AppImage` puis démarrer (Raspberry Pi 4/5 en 64 bits : `aarch64`). Ou Docker, voir plus bas.
+1. De préférence Docker, voir plus bas. Ou la dernière AppImage : `chmod +x Notizen-1.1.3-x86_64.AppImage` puis démarrer (Raspberry Pi 4/5 en 64 bits : `aarch64`).
 2. Téléphone : installer `Notizen.apk`.
 3. Sur le PC, ouvrir la gestion des utilisateurs et appareils et associer un appareil à votre nom. Sur le téléphone, choisir l'association dans le menu et saisir le code.
 4. Deuxième personne : créer un utilisateur sur le PC, puis y associer son appareil.
@@ -36,9 +36,15 @@ Pour les utilisateurs créés sur le PC, leurs notes privées sont aussi stocké
 
 Au premier rendez-vous, le téléphone demande l'autorisation d'afficher des notifications. Sous Linux, le programme doit fonctionner ; un réglage permet de le démarrer en arrière-plan à l'ouverture de session. « Notizen » reste alors visible dans la barre des tâches et comme icône près de l'horloge (désactivable dans les réglages). Docker ne sonne pas lui-même, les appareils oui. Pour les notes partagées, toutes les personnes concernées reçoivent le rappel.
 
-## Docker
+## Docker (recommandé)
 
-`docker compose -f docker/compose.yml up -d --build`, puis ouvrir `http://<ordinateur>:47800`. Le mot de passe se trouve dans `docker logs notizen` ou se définit dans `compose.yml`.
+Le conteneur fonctionne en permanence, offre toute l'interface dans le navigateur et synchronise tous les appareils. Aucun programme n'est alors nécessaire sur le PC.
+
+1. `docker compose -f docker/compose.yml up -d --build`, puis ouvrir `http://<ordinateur>:47800`. Le premier mot de passe se trouve dans `docker logs notizen` ; le modifier dans Réglages → « Changer le mot de passe ».
+2. Dans le navigateur « Utilisateurs et appareils » → « Associer un appareil », puis saisir le code sur le téléphone. Répéter pour chaque appareil. Les notes déjà présentes sur le téléphone sont copiées sur le serveur.
+3. Pour les appareils qui doivent afficher chaque modification aussitôt (p. ex. un boîtier TV) : y activer la synchronisation immédiate dans les réglages.
+
+Les rappels sonnent sur les téléphones ; dans le navigateur, ils apparaissent au-dessus de la liste et sous forme de cloche dans l'onglet. La liaison avec le navigateur est en HTTP simple : à utiliser uniquement sur le réseau domestique, ne pas l'exposer à Internet. Toutes les données, y compris la sauvegarde quotidienne, sont dans le volume `notizen-daten`.
 
 ## Données
 

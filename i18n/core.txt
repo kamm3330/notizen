@@ -25,3 +25,6 @@ Speichern fehlgeschlagen
 Zu viele Versuche, bitte eine Minute warten
 Zu viele Versuche, bitte neuen Code anzeigen
 Keine passende App gefunden
+Das Passwort wird hier nicht verwaltet
+Das bisherige Passwort stimmt nicht
+Das neue Passwort braucht mindestens 6 Zeichen

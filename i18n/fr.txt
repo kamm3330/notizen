@@ -214,7 +214,7 @@ Votre appareil : toutes les notes
 Gère vos notes
 Appartient à {0} : notes partagées uniquement
 Nouvel appareil
-Avec le PC : ouvrez-y « Utilisateurs et appareils », puis « Associer un appareil », et saisissez le code ici. Deux téléphones peuvent aussi être associés directement.
+Avec le serveur Notes ou le PC : ouvrez-y « Utilisateurs et appareils », puis « Associer un appareil », et saisissez le code ici. Deux téléphones peuvent aussi être associés directement.
 Afficher le code
 Saisir le code
 C’est vous. Vos appareils ont toutes les notes.
@@ -382,3 +382,15 @@ Rendez-vous
 Le rendez-vous n'a pas pu être enregistré
 De quoi s'agit-il ?
 La correction ne fonctionne pas sur cet appareil, sa WebView Android est trop ancienne.
+Se déconnecter
+Version {0} du {1}
+Changer le mot de passe
+Les deux nouveaux mots de passe sont différents.
+Mot de passe modifié
+Mot de passe actuel
+Nouveau mot de passe
+Répéter le nouveau mot de passe
+Les autres navigateurs devront ensuite se reconnecter.
+Le mot de passe n'est pas géré ici
+Le mot de passe actuel est incorrect
+Le nouveau mot de passe doit comporter au moins 6 caractères

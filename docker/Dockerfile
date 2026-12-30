@@ -16,4 +16,5 @@ ENV NOTIZEN_DOCKER=1 LANG=de_DE.UTF-8
 USER notizen
 VOLUME /daten
 EXPOSE 47800/tcp 47800/udp
+HEALTHCHECK --interval=60s --timeout=5s --start-period=20s CMD wget -q -O /dev/null http://127.0.0.1:47800/login.html || exit 1
 CMD ["java", "-Xmx256m", "-XX:+UseSerialGC", "-cp", "/app/core:/app/json.jar", "de.notizen.Main", "/daten", "/app/web"]

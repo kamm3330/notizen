@@ -56,6 +56,7 @@ function drawDue() {
 /** EN: reminders ringing right now. DE: gerade klingelnde Erinnerungen. FR: rappels en cours. */
 function drawRing() {
   const act = (path, b) => () => ui('remind/' + path, b).then(loadState).then(refresh).then(remote).catch(fail);
+  document.title = ((S.ringing || []).length ? '🔔 ' : '') + tr('Notizen');   // EN: visible in the browser tab | DE: sichtbar im Reiter des Browsers | FR: visible dans l'onglet du navigateur
   $('ring').replaceChildren(...(S.ringing || []).map(n => el('div', {}, el('button.t', { type: 'button', onclick: () => openNote(n.id) }, icon('bell'), el('span', {}, el('b', {}, n.title || pretty(n.text).split('\n')[0] || tr('Erinnerung')), el('small', {}, fmtDue(n.due)))),
     el('span.act', {}, el('button.btn.sm', { type: 'button', onclick: act('done', { id: n.id }) }, tr('Erledigt')), el('button.btn.sm', { type: 'button', onclick: act('snooze', { id: n.id, minutes: 10 }) }, tr('In 10 Minuten')), el('button.btn.sm', { type: 'button', onclick: act('snooze', { id: n.id, minutes: 60 }) }, tr('In 1 Stunde')), ib('x', tr('Schließen'), act('snooze', { id: n.id, minutes: 0 }))))));
 }

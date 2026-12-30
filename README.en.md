@@ -15,13 +15,13 @@ Notes app for Android and Linux that syncs only within your own Wi-Fi. No accoun
 - **Linux in addition:** backup (daily and by hand) and printing: 3 × 3 notes on an A4 sheet, long notes get up to a whole column; also as PDF
 - **API** for other programs: [docs/API.en.md](docs/API.en.md), structure of the source: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md)
 
-**Download:** APK and AppImages from [Releases](https://github.com/kamm3330/notizen/releases/latest). Android 8 or newer, also TV boxes with an old WebView (no spell checking there).
+**Download:** APK and Docker image from [Releases](https://github.com/kamm3330/notizen/releases/latest). The last AppImages are in [1.1.3](https://github.com/kamm3330/notizen/releases/tag/v1.1.3); the Docker container replaces them. Android 8 or newer, also TV boxes with an old WebView (no spell checking there).
 
 ![Notizen on Linux](docs/pc.png)
 
 ## Setting up
 
-1. Linux: `chmod +x Notizen-1.1.3-x86_64.AppImage` and start it (Raspberry Pi 4/5 with 64 bit: `aarch64`). Or Docker, see below.
+1. Preferably Docker, see below. Or the last AppImage: `chmod +x Notizen-1.1.3-x86_64.AppImage` and start it (Raspberry Pi 4/5 with 64 bit: `aarch64`).
 2. Phone: install `Notizen.apk`.
 3. On the PC open "Users and devices" and pair a device at your own name. On the phone choose "Pair devices" in the menu and type in the code.
 4. Second person: create a user on the PC, then pair the device there.
@@ -36,9 +36,15 @@ For users created on the PC, their private notes are also stored on the PC (to s
 
 At the first appointment the phone asks whether the app may show notifications. On Linux the program must be running; there is a setting to start it in the background at login. “Notizen” then stays visible as an entry in the taskbar and as an icon next to the clock (can be switched off in the settings). Docker itself does not ring, the devices do. For shared notes everybody involved is reminded.
 
-## Docker
+## Docker (recommended)
 
-`docker compose -f docker/compose.yml up -d --build`, then open `http://<computer>:47800`. The password is in `docker logs notizen` or is set in `compose.yml`.
+The container runs around the clock, offers the whole interface in the browser and syncs all devices. No PC program is needed then.
+
+1. `docker compose -f docker/compose.yml up -d --build`, then open `http://<computer>:47800`. The first password is in `docker logs notizen`; change it under Settings → “Change password”.
+2. In the browser “Users & devices” → “Pair device”, on the phone “Pair devices” → “Enter code”. Repeat for every device. Notes already on the phone are copied to the server.
+3. Devices that should show every change at once (e.g. a TV box): switch on “Always sync immediately” in their settings.
+
+Reminders ring on the phones; in the browser they appear above the list and as a bell in the tab. The browser connection is plain HTTP: use it only in the home network, do not expose it to the internet. All data including the daily backup is in the volume `notizen-daten`.
 
 ## Data
 

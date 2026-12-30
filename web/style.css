@@ -21,7 +21,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; text-align: i
 #side h2 { font-size: .8em; color: var(--dim); font-weight: 600; margin: 16px 12px 4px; }
 #side button { display: flex; gap: 14px; align-items: center; padding: 9px 12px; border-radius: 10px; width: 100%; overflow-wrap: break-word; overflow-wrap: anywhere; }
 #side button:hover { background: var(--hover); } #side button.on { background: var(--acc); color: var(--accink); }
-#side .grow { flex: 1; }
+#side .grow { flex: 1; } #side .ver { font-size: .78em; color: var(--dim); margin: 10px 12px 2px; }
 #shade { display: none; }
 #listpane { position: relative; background: var(--pane); border: solid var(--line); border-width: 0 1px; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #top, #selbar { display: flex; align-items: center; gap: 2px; padding: 8px; }

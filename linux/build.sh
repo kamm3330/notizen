@@ -7,7 +7,7 @@
 #     (dossier BAUSTEINE : jdk-x86_64, jdk-aarch64, runtime-x86_64, runtime-aarch64).
 set -eo pipefail
 cd "$(dirname "$0")/.."
-VER=1.1.3; EL=45.8.2; ALT=${BAUSTEINE:-/root/ai/mediathek-appimage/cache}
+VER=$(sed -n 's/.* VERSION = "\([^"]*\)".*/\1/p' core/de/notizen/Core.java); EL=45.8.2; ALT=${BAUSTEINE:-/root/ai/mediathek-appimage/cache}
 mkdir -p build/jar cache dist; python3 i18n/build.py
 rm -rf build/jar/*; javac -nowarn -encoding UTF-8 --release 11 -cp libs/android-json.jar -d build/jar core/de/notizen/*.java linux/Main.java 2>&1 | { grep -v Hinweis || true; }
 bau() {

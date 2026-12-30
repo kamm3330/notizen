@@ -15,13 +15,13 @@ Notiz-App für Android und Linux, die sich nur im eigenen WLAN abgleicht. Kein K
 - **Linux zusätzlich:** Sicherung (täglich und von Hand) und Drucken: 3 × 3 Notizen auf ein A4-Blatt, lange Notizen bekommen bis zu einer ganzen Spalte; auch als PDF
 - **API** für andere Programme: [docs/API.de.md](docs/API.de.md), Aufbau des Quelltextes: [docs/ARCHITEKTUR.de.md](docs/ARCHITEKTUR.de.md)
 
-**Download:** APK und AppImages unter [Releases](https://github.com/kamm3330/notizen/releases/latest). Android ab Version 8, auch TV-Boxen mit alter WebView (dort ohne Rechtschreibprüfung).
+**Download:** APK und Docker-Image unter [Releases](https://github.com/kamm3330/notizen/releases/latest). Die AppImages gibt es zuletzt in [1.1.3](https://github.com/kamm3330/notizen/releases/tag/v1.1.3), der Docker-Container ersetzt sie. Android ab Version 8, auch TV-Boxen mit alter WebView (dort ohne Rechtschreibprüfung).
 
 ![Notizen unter Linux](docs/pc.png)
 
 ## Einrichten
 
-1. Linux: `chmod +x Notizen-1.1.3-x86_64.AppImage` und starten (Raspberry Pi 4/5 mit 64 Bit: `aarch64`). Oder Docker, siehe unten.
+1. Am besten Docker, siehe unten. Oder das letzte AppImage: `chmod +x Notizen-1.1.3-x86_64.AppImage` und starten (Raspberry Pi 4/5 mit 64 Bit: `aarch64`).
 2. Handy: `Notizen.apk` installieren.
 3. Am PC „Benutzer & Geräte“ → beim eigenen Namen „Gerät koppeln“. Am Handy im Menü „Geräte koppeln“ → „Code eingeben“.
 4. Zweite Person: am PC „Benutzer anlegen“, dann bei ihr „Gerät koppeln“.
@@ -32,9 +32,15 @@ Das Handy gleicht beim Öffnen der App, nach jeder Änderung, beim Verbinden mit
 
 Bei Benutzern, die am PC angelegt wurden, liegen auch die privaten Notizen auf dem PC (für den Abgleich ihrer Geräte und die Sicherung). In der App am PC sind sie nicht zu sehen, in den Sicherungsdateien schon.
 
-## Docker
+## Docker (empfohlen)
 
-`docker compose -f docker/compose.yml up -d --build`, dann `http://<Rechner>:47800` öffnen. Das Passwort steht in `docker logs notizen` oder wird in `compose.yml` festgelegt.
+Der Container läuft rund um die Uhr, hat die ganze Oberfläche im Browser und gleicht alle Geräte ab. Ein PC-Programm ist dann nicht nötig.
+
+1. `docker compose -f docker/compose.yml up -d --build`, dann `http://<Rechner>:47800` öffnen. Das erste Passwort steht in `docker logs notizen`; ändern unter Einstellungen → „Passwort ändern“.
+2. Im Browser „Benutzer & Geräte“ → „Gerät koppeln“, am Handy „Geräte koppeln“ → „Code eingeben“. Für jedes Gerät wiederholen. Notizen, die schon auf dem Handy sind, kommen dabei auf den Server.
+3. Geräte, die jede Änderung sofort zeigen sollen (z. B. eine TV-Box): dort in den Einstellungen „Immer sofort abgleichen“ einschalten.
+
+Erinnerungen klingeln auf den Handys; im Browser erscheinen sie oben in der Liste und als Glocke im Reiter. Die Verbindung zum Browser ist einfaches HTTP: nur im Heimnetz benutzen, nicht ins Internet freigeben. Alle Daten samt täglicher Sicherung liegen im Volume `notizen-daten`.
 
 ## Daten
 
