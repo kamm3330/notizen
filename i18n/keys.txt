@@ -1,0 +1,384 @@
+Ohne
+Rot
+Orange
+Gelb
+Grün
+Türkis
+Blau
+Lila
+Rosa
+Braun
+Grau
+Linien
+Karo
+Punkte
+Streifen
+Abendsonne
+Himmel
+Wiese
+Berge
+Blumen
+Sterne
+Version von {0}
+Version
+Ich
+Unbekannt
+Fehler
+Schließen
+Abbrechen
+Speichern
+Notizen
+Alle Notizen
+Termine
+Labels
+Ablage
+Archiv
+Papierkorb
+Benutzer & Geräte
+Sicherung
+Geräte koppeln
+Einstellungen
+Beenden
+Noch kein Gerät gekoppelt
+Nicht im WLAN
+Verbunden: {0} von {1}
+Kein Gerät erreichbar
+Abgleich
+Einzeilig
+Zweizeilig
+Karten
+Darstellung
+Gelöschte Notizen verschwinden nach 30 Tagen.
+Papierkorb leeren?
+Diese Notizen werden auf allen Geräten endgültig gelöscht: {0}
+Endgültig löschen
+Leeren
+Label
+Filter aufheben
+Noch kein Handy gekoppelt.
+Noch nicht mit dem PC oder einem anderen Handy gekoppelt.
+Koppeln
+Hinweis ausblenden
+Nichts gefunden
+Der Papierkorb ist leer
+Noch keine Termine
+Das Archiv ist leer
+Noch keine Notizen
+Notiz
+Geändert
+Von
+Angepinnt
+Weitere
+Leere Notiz
+2 Versionen
+Rückgängig
+Auswahl aufheben
+Ausgewählt: {0}
+Alle auswählen
+Wiederherstellen
+Endgültig löschen?
+Löschen
+Farbe
+Drucken
+Aus dem Archiv holen
+Archivieren
+Archiviert
+In den Papierkorb
+In den Papierkorb gelegt
+Neues Label
+Übernehmen
+Titel
+Text der Notiz
+Notiz schreiben …
+Bitte zuerst Text markieren
+Wiederholen
+Kästchen zum Abhaken
+Aufzählung
+Nummerierung
+Bild einfügen
+Foto aufnehmen
+Rechtschreibung
+Schriftgröße
+Normal
+Klein
+Groß
+Sehr groß
+Überschrift
+Zitat
+Fett
+Kursiv
+Unterstrichen
+Durchgestrichen
+Schriftfarbe
+Textmarker
+Ausrichtung
+Links
+Mitte
+Rechts
+Weniger einrücken
+Einrücken
+Anpinnen
+Fertig
+Die Notiz wird auf allen Geräten endgültig gelöscht.
+Termin und Erinnerung
+Farbe und Hintergrund
+Aussehen
+Mit anderen teilen
+Die Notiz ist leer
+Mehr
+Hintergrund
+Schriftgröße der ganzen Notiz
+Schriftart
+Standard
+Buchschrift
+Schreibmaschine
+Handschrift
+Im Papierkorb
+Geändert {0} von {1}
+Geändert {0}
+geteilt mit
+Neue Notiz
+Diese Notiz wurde an zwei Stellen gleichzeitig geändert. Beide Versionen stehen farbig markiert im Text.
+Nur {0}
+Alles behalten, Markierung entfernen
+Diese Notiz ist nicht mehr für dich freigegeben
+Gleichzeitig geändert: beide Versionen stehen in der Notiz
+Diese Notiz wurde gelöscht oder die Freigabe beendet
+Geändert von {0}
+Links eine Notiz auswählen oder
+Geteilt mit {0}
+Mit {0} teilen?
+Notiz teilen?
+{0} bekommt die Notiz und kann sie auch ändern.
+Wer soll die Notiz bekommen und ändern dürfen?
+Nie bei dieser Notiz
+Nicht jetzt
+Bitte jemanden auswählen
+Teilen
+Die Notiz ist noch leer
+Geteilte Notiz
+Diese Notiz gehört {0}. Nur {0} kann sie mit weiteren Personen teilen.
+Aus meiner Liste entfernen
+Teilen mit
+Wer hier abgewählt wird, verliert die Notiz auf seinem Gerät.
+An andere App senden
+Text kopieren
+Kopiert
+Duplizieren
+Kopie
+Abgehakte Zeilen entfernen
+Bild nicht lesbar
+Dieses Bild kann nicht gelesen werden
+Bild
+Mittel
+Volle Breite
+Links ausrichten
+Mittig ausrichten
+Bild entfernen
+Als neue Notiz gespeichert
+Keine Notizen zum Drucken
+Abgleich nur im WLAN
+Abgeglichen mit {0}
+Fortsetzung
+Keine Notiz zum Drucken
+Seiten werden aufgeteilt …
+Notizen: {0} · Seiten: {1}
+Gespeichert
+Das hat nicht geklappt
+Notizen je Blatt
+Zwei Spalten, fortlaufend
+Bei 3 × 3 bekommen lange Notizen zwei Felder oder eine ganze Spalte. Bei lauter langen Notizen stehen drei nebeneinander.
+Etwas kleiner
+Querformat
+Farben und Hintergründe
+Datum drucken
+Als PDF speichern
+Das Passwort stimmt nicht.
+z. B. Peter
+Willkommen
+Dein Name steht später bei geteilten Notizen dabei. Hier am PC verwaltest du auch alle Handys und Benutzer.
+Dein Name steht später bei geteilten Notizen dabei. Beim Koppeln mit dem PC kommt der Name von dort.
+Dein Name
+Name dieses Geräts
+Los geht’s
+Verbunden
+Zuletzt abgeglichen {0}
+Noch nicht abgeglichen
+{0} entfernen
+Kopplung entfernen?
+„{0}“ wird nicht mehr abgeglichen. Die Notizen bleiben auf beiden Geräten erhalten.
+Entfernen
+Gerät koppeln
+Du bist gerade nicht im WLAN. Koppeln und Abgleichen geht nur im WLAN.
+Dein Gerät: alle Notizen
+Verwaltet deine Notizen
+Gehört {0}: nur geteilte Notizen
+Neues Gerät
+Mit dem PC: Dort unter „Benutzer & Geräte“ auf „Gerät koppeln“ gehen, dann hier den Code eingeben. Zwei Handys gehen auch direkt.
+Code anzeigen
+Code eingeben
+Das bist du. Deine Geräte haben alle Notizen.
+Alle Geräte werden über diesen PC abgeglichen und hier mitgesichert
+Bekommt nur geteilte Notizen
+{0} umbenennen
+Benutzer umbenennen
+Name
+{0} entfernen?
+Alle Geräte von {0} werden getrennt. Private Notizen von {0} verschwinden von diesem PC, auf den eigenen Geräten bleiben sie.
+Eigenes Gerät koppeln
+Gerät für {0}
+Code von anderem Gerät eingeben
+Neuer Benutzer
+Name der Person
+Anlegen
+Benutzer anlegen
+Wem gehört das andere Gerät?
+Mir
+Alle Notizen sind auf beiden Geräten
+Einer anderen Person
+Nur Notizen, die ich teile
+Der Code gilt noch {0} Minuten.
+Der Code ist abgelaufen. Bitte noch einmal öffnen.
+Gekoppelt mit {0}
+Der Code wurde nach zu vielen Fehlversuchen gesperrt. Bitte noch einmal öffnen.
+Code zum Koppeln
+Auf dem anderen Gerät die App Notizen öffnen, im Menü „Geräte koppeln“ und dann „Code eingeben“ wählen. Beide müssen im gleichen WLAN sein.
+Wird dieses Gerät dort nicht gefunden, die Adresse eintippen:
+kein Netz
+Suche im WLAN …
+Wähle das Gerät, das gerade den Code anzeigt.
+Adresse eingeben
+Adresse des anderen Geräts, z. B. 192.168.0.20:47800
+Weiter
+Verbinde …
+Dieses Gerät wird als eigenes Gerät von {0} eingerichtet. Alle Notizen beider Geräte werden zusammengelegt.
+Dieses Gerät wird für {0} eingerichtet. Alle Notizen, auch private, werden auf „{1}“ mitgesichert und zwischen den Geräten von {0} abgeglichen.
+Das Gerät gehört {0}. Nur geteilte Notizen werden abgeglichen.
+Code vom anderen Gerät
+Dort zuerst den Code anzeigen lassen
+Zeigt gerade einen Code
+Zeigt noch keinen Code
+Noch kein Gerät gefunden. Ist die App dort offen und im gleichen WLAN?
+Sprache
+Wie das System
+Hell
+Dunkel
+Schriftgröße der App
+Liste
+Neue Notizen beginnen mit
+Immer sofort abgleichen
+Auch bei geschlossener App. Zeigt eine dauerhafte Benachrichtigung und braucht etwas mehr Akku. Ohne diese Einstellung gleicht das Handy beim Öffnen, beim Verbinden mit dem WLAN und etwa alle 15 Minuten ab.
+Beim Anmelden im Hintergrund starten
+Dann ist der PC immer bereit, wenn das Handy ins WLAN kommt.
+Beim Schließen im Hintergrund weiterlaufen
+Beenden geht über das Symbol in der Leiste.
+Zugang für andere Programme (API)
+Andere Programme im Heimnetz können mit einem Schlüssel Notizen lesen und schreiben. Adresse:
+Nur lesen
+Lesen und schreiben
+Zugang löschen
+Zugang anlegen
+z. B. Mediathek
+Schlüssel
+Bitte jetzt kopieren, er wird nur einmal angezeigt.
+Name des Programms
+Darf nur lesen
+Aus „{0}“ werden gelöschte und fehlende Notizen zurückgeholt. Neuere Notizen bleiben immer erhalten.
+Auch geänderte Notizen zurücksetzen
+Ihr Text wird auf den Stand der Sicherung gesetzt, auch auf den Handys.
+Zurückgeholt: {0}, zurückgesetzt: {1}, unverändert: {2}
+Gesichert wird in:
+Ordner ändern
+Gesichert
+Jetzt sichern
+Täglich automatisch sichern
+Nur wenn sich etwas geändert hat. Die letzten 14 bleiben.
+Die Sicherung enthält auch die privaten Notizen der verwalteten Benutzer.
+Vorhandene Sicherungen
+Zurückholen
+Noch keine
+Als Datei
+Herunterladen
+Aus Datei zurückholen
+Wörterbuch konnte nicht geladen werden
+Ins Wörterbuch
+Ignorieren
+Keine Vorschläge
+Die Prüfung ist ausgeschaltet.
+Keine Fehler gefunden
+Sprachen wählen
+Ein Wort gilt als richtig, wenn eine der gewählten Sprachen es kennt. Die Prüfung läuft ohne Internet.
+Eigene Wörter
+Zum Termin
+Dieser Zeitpunkt ist schon vorbei
+Datum
+Uhrzeit
+Erinnern (vorher)
+Wiederholung
+Alle, mit denen die Notiz geteilt ist, werden erinnert.
+Termin entfernen
+Wieder öffnen
+Erledigt
+Erinnerung
+In 10 Minuten
+In 1 Stunde
+Aufnehmen
+Kamera
+Keine Kamera gefunden
+Die Kamera ist belegt oder nicht erlaubt
+Notizen läuft schon mit diesem Datenordner, vielleicht über ein anderes Fenster oder eine andere Anmeldung.
+Der Notizen-Kern wurde beendet.
+Notizen läuft weiter
+Der Abgleich mit dem Handy bleibt an. Beenden: im Menü links unten oder über das Symbol in der Leiste.
+Notizen öffnen
+Ordner für Sicherungen
+Einmalig
+Täglich
+Wöchentlich
+Monatlich
+Jährlich
+Notizen werden im WLAN abgeglichen
+Erinnerungen
+Dauerhafter Abgleich
+Bereiche
+Menü
+Suchen
+Notizen durchsuchen
+Passwort
+Anmelden
+Am anderen Gerät ist kein Koppeln geöffnet
+Beide Geräte gehören schon zu verschiedenen Benutzern. Bitte zuerst am Handy die alte Kopplung entfernen.
+Bitte anmelden
+Bitte einen Namen eingeben
+Bitte noch einmal versuchen
+Das andere Gerät konnte den Code nicht nachweisen
+Das bist du selbst
+Das ist keine Sicherung dieser App
+Das ist schon dein eigenes Gerät. Bitte als eigenes Gerät koppeln.
+Der Code hat 8 Ziffern
+Der Code stimmt nicht
+Dieses Gerät gehört schon zu einem anderen Benutzer. Bitte zuerst dort die alte Kopplung entfernen.
+Dieses Gerät ist schon als dein eigenes Gerät gekoppelt.
+Drucken nicht möglich
+Ein Teil konnte nicht gelesen werden
+Freigabe beendet
+Kopplung wurde am anderen Gerät aufgehoben
+Notiz gibt es nicht
+Nur JPEG, PNG, GIF oder WebP
+Ordner nicht erreichbar
+Schlüssel passt nicht, bitte neu koppeln
+Sicherung konnte nicht abgelegt werden
+Speichern fehlgeschlagen
+Zu viele Versuche, bitte eine Minute warten
+Zu viele Versuche, bitte neuen Code anzeigen
+Keine passende App gefunden
+Benachrichtigungen sind ausgeschaltet, Termine können nicht erinnern.
+Einschalten
+Neuer Termin
+Im Hintergrund in der Taskleiste zeigen
+Sonst bleibt nur das kleine Symbol neben der Uhr, falls der Desktop eines anzeigt.
+z. B. Zahnarzt
+Termin
+Der Termin konnte nicht gespeichert werden
+Worum geht es?
+Die Prüfung geht auf diesem Gerät nicht, seine Android-WebView ist zu alt.

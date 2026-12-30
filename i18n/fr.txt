@@ -1,0 +1,384 @@
+Aucun
+Rouge
+Orange
+Jaune
+Vert
+Turquoise
+Bleu
+Violet
+Rose
+Marron
+Gris
+Lignes
+Quadrillage
+Points
+Rayures
+Coucher de soleil
+Ciel
+Prairie
+Montagnes
+Fleurs
+Étoiles
+Version de {0}
+Version
+Moi
+Inconnu
+Erreur
+Fermer
+Annuler
+Enregistrer
+Notes
+Toutes les notes
+Rendez-vous
+Étiquettes
+Rangement
+Archives
+Corbeille
+Utilisateurs et appareils
+Sauvegarde
+Associer des appareils
+Paramètres
+Quitter
+Aucun appareil associé
+Pas de Wi-Fi
+Connectés : {0} sur {1}
+Aucun appareil joignable
+Synchronisation
+Une ligne
+Deux lignes
+Cartes
+Affichage
+Les notes supprimées disparaissent après 30 jours.
+Vider la corbeille ?
+Ces notes seront supprimées définitivement sur tous les appareils : {0}
+Supprimer définitivement
+Vider
+Étiquette
+Retirer le filtre
+Aucun téléphone associé.
+Pas encore associé au PC ou à un autre téléphone.
+Associer
+Masquer le conseil
+Rien trouvé
+La corbeille est vide
+Aucun rendez-vous
+Les archives sont vides
+Aucune note
+Note
+Modifié
+Par
+Épinglées
+Autres
+Note vide
+2 versions
+Annuler l’action
+Annuler la sélection
+Sélection : {0}
+Tout sélectionner
+Restaurer
+Supprimer définitivement ?
+Supprimer
+Couleur
+Imprimer
+Sortir des archives
+Archiver
+Archivé
+Mettre à la corbeille
+Mis à la corbeille
+Nouvelle étiquette
+Appliquer
+Titre
+Texte de la note
+Écrire une note …
+Sélectionnez d’abord du texte
+Rétablir
+Case à cocher
+Liste à puces
+Liste numérotée
+Insérer une image
+Prendre une photo
+Orthographe
+Taille du texte
+Normal
+Petit
+Grand
+Très grand
+Titre de section
+Citation
+Gras
+Italique
+Souligné
+Barré
+Couleur du texte
+Surligneur
+Alignement
+Gauche
+Centre
+Droite
+Diminuer le retrait
+Augmenter le retrait
+Épingler
+Terminé
+La note sera supprimée définitivement sur tous les appareils.
+Rendez-vous et rappel
+Couleur et fond
+Apparence
+Partager avec d’autres
+La note est vide
+Plus
+Fond
+Taille du texte de toute la note
+Police
+Standard
+Livre
+Machine à écrire
+Manuscrite
+Dans la corbeille
+Modifié {0} par {1}
+Modifié {0}
+partagé avec
+Nouvelle note
+Cette note a été modifiée à deux endroits en même temps. Les deux versions sont marquées en couleur dans le texte.
+Seulement {0}
+Tout garder, retirer le marquage
+Cette note n’est plus partagée avec vous
+Modifiée en même temps : les deux versions sont dans la note
+Cette note a été supprimée ou n’est plus partagée
+Modifié par {0}
+Choisissez une note à gauche ou
+Partagé avec {0}
+Partager avec {0} ?
+Partager la note ?
+{0} reçoit la note et peut aussi la modifier.
+Qui doit recevoir la note et pouvoir la modifier ?
+Jamais pour cette note
+Pas maintenant
+Choisissez quelqu’un
+Partager
+La note est encore vide
+Note partagée
+Cette note appartient à {0}. Seul {0} peut la partager avec d’autres personnes.
+Retirer de ma liste
+Partager avec
+Toute personne désélectionnée ici perd la note sur son appareil.
+Envoyer à une autre application
+Copier le texte
+Copié
+Dupliquer
+Copie
+Supprimer les lignes cochées
+Image illisible
+Cette image ne peut pas être lue
+Image
+Moyen
+Pleine largeur
+Aligner à gauche
+Centrer
+Supprimer l’image
+Enregistré comme nouvelle note
+Aucune note à imprimer
+Synchronisation uniquement en Wi-Fi
+Synchronisé avec {0}
+suite
+Aucune note à imprimer
+Mise en page …
+Notes : {0} · Pages : {1}
+Enregistré
+Cela n’a pas fonctionné
+Notes par feuille
+Deux colonnes en continu
+En 3 × 3, les longues notes occupent deux cases ou une colonne entière. Si toutes sont longues, trois sont côte à côte.
+Un peu plus petit
+Paysage
+Couleurs et fonds
+Imprimer la date
+Enregistrer en PDF
+Le mot de passe est incorrect.
+p. ex. Pierre
+Bienvenue
+Votre nom apparaîtra sur les notes partagées. Ici, sur le PC, vous gérez aussi tous les téléphones et utilisateurs.
+Votre nom apparaîtra sur les notes partagées. Lors de l’association au PC, le nom vient de celui-ci.
+Votre nom
+Nom de cet appareil
+C’est parti
+Connecté
+Dernière synchronisation {0}
+Pas encore synchronisé
+Retirer {0}
+Supprimer l’association ?
+« {0} » ne sera plus synchronisé. Les notes restent sur les deux appareils.
+Retirer
+Associer un appareil
+Vous n’êtes pas en Wi-Fi. L’association et la synchronisation ne fonctionnent qu’en Wi-Fi.
+Votre appareil : toutes les notes
+Gère vos notes
+Appartient à {0} : notes partagées uniquement
+Nouvel appareil
+Avec le PC : ouvrez-y « Utilisateurs et appareils », puis « Associer un appareil », et saisissez le code ici. Deux téléphones peuvent aussi être associés directement.
+Afficher le code
+Saisir le code
+C’est vous. Vos appareils ont toutes les notes.
+Tous les appareils sont synchronisés via ce PC et sauvegardés ici
+Reçoit seulement les notes partagées
+Renommer {0}
+Renommer l’utilisateur
+Nom
+Retirer {0} ?
+Tous les appareils de {0} seront déconnectés. Les notes privées de {0} disparaissent de ce PC, mais restent sur ses propres appareils.
+Associer mon appareil
+Appareil pour {0}
+Saisir le code d’un autre appareil
+Nouvel utilisateur
+Nom de la personne
+Créer
+Créer un utilisateur
+À qui est l’autre appareil ?
+À moi
+Toutes les notes sont sur les deux appareils
+À une autre personne
+Seulement les notes que je partage
+Le code est encore valable {0} minutes.
+Le code a expiré. Ouvrez-le de nouveau.
+Associé avec {0}
+Le code a été bloqué après trop d’essais. Ouvrez-le de nouveau.
+Code d’association
+Sur l’autre appareil, ouvrez l’application Notes, choisissez « Associer des appareils » dans le menu, puis « Saisir le code ». Les deux doivent être sur le même Wi-Fi.
+Si cet appareil n’y est pas trouvé, saisissez l’adresse :
+pas de réseau
+Recherche sur le Wi-Fi …
+Choisissez l’appareil qui affiche le code.
+Saisir l’adresse
+Adresse de l’autre appareil, p. ex. 192.168.0.20:47800
+Suivant
+Connexion …
+Cet appareil sera configuré comme appareil personnel de {0}. Toutes les notes des deux appareils sont réunies.
+Cet appareil sera configuré pour {0}. Toutes les notes, même privées, sont sauvegardées sur « {1} » et synchronisées entre les appareils de {0}.
+L’appareil appartient à {0}. Seules les notes partagées sont synchronisées.
+Code de l’autre appareil
+Affichez d’abord le code sur l’autre appareil
+Affiche un code
+N’affiche pas encore de code
+Aucun appareil trouvé. L’application y est-elle ouverte et sur le même Wi-Fi ?
+Langue
+Comme le système
+Clair
+Sombre
+Taille du texte de l’application
+Liste
+Les nouvelles notes commencent avec
+Toujours synchroniser immédiatement
+Même quand l’application est fermée. Affiche une notification permanente et consomme un peu plus de batterie. Sans ce réglage, le téléphone synchronise à l’ouverture, à la connexion au Wi-Fi et environ toutes les 15 minutes.
+Démarrer en arrière-plan à l’ouverture de session
+Le PC est ainsi toujours prêt quand le téléphone rejoint le Wi-Fi.
+Continuer en arrière-plan après la fermeture
+Pour quitter, utilisez l’icône dans la barre.
+Accès pour d’autres programmes (API)
+D’autres programmes du réseau domestique peuvent lire et écrire des notes avec une clé. Adresse :
+Lecture seule
+Lecture et écriture
+Supprimer l’accès
+Créer un accès
+p. ex. médiathèque
+Clé
+Copiez-la maintenant, elle n’est affichée qu’une seule fois.
+Nom du programme
+Lecture seule
+Les notes supprimées ou manquantes sont récupérées depuis « {0} ». Les notes plus récentes sont toujours conservées.
+Rétablir aussi les notes modifiées
+Leur texte revient à l’état de la sauvegarde, aussi sur les téléphones.
+Récupérées : {0}, rétablies : {1}, inchangées : {2}
+Emplacement des sauvegardes :
+Changer de dossier
+Sauvegardé
+Sauvegarder maintenant
+Sauvegarder automatiquement chaque jour
+Seulement si quelque chose a changé. Les 14 dernières sont conservées.
+La sauvegarde contient aussi les notes privées des utilisateurs gérés.
+Sauvegardes existantes
+Récupérer
+Aucune
+En fichier
+Télécharger
+Récupérer depuis un fichier
+Le dictionnaire n’a pas pu être chargé
+Ajouter au dictionnaire
+Ignorer
+Aucune suggestion
+La vérification est désactivée.
+Aucune faute trouvée
+Choisir les langues
+Un mot est correct si l’une des langues choisies le connaît. La vérification fonctionne sans Internet.
+Mes mots
+Au moment du rendez-vous
+Ce moment est déjà passé
+Date
+Heure
+Rappeler (avant)
+Répétition
+Toutes les personnes avec qui la note est partagée reçoivent le rappel.
+Supprimer le rendez-vous
+Rouvrir
+Fait
+Rappel
+Dans 10 minutes
+Dans 1 heure
+Photographier
+Caméra
+Aucune caméra trouvée
+La caméra est occupée ou non autorisée
+Notes est déjà ouvert avec ce dossier de données, peut-être dans une autre fenêtre ou une autre session.
+Le noyau de Notes s’est arrêté.
+Notes continue
+La synchronisation avec le téléphone reste active. Pour quitter : en bas à gauche du menu ou via l’icône dans la barre.
+Ouvrir Notes
+Dossier des sauvegardes
+Une fois
+Chaque jour
+Chaque semaine
+Chaque mois
+Chaque année
+Les notes sont synchronisées en Wi-Fi
+Rappels
+Synchronisation permanente
+Sections
+Menu
+Rechercher
+Rechercher dans les notes
+Mot de passe
+Se connecter
+L’association n’est pas ouverte sur l’autre appareil
+Les deux appareils appartiennent déjà à des utilisateurs différents. Supprimez d’abord l’ancienne association sur le téléphone.
+Veuillez vous connecter
+Veuillez saisir un nom
+Veuillez réessayer
+L’autre appareil n’a pas pu prouver le code
+C’est vous-même
+Ce n’est pas une sauvegarde de cette application
+C’est déjà votre propre appareil. Associez-le comme appareil personnel.
+Le code a 8 chiffres
+Le code est incorrect
+Cet appareil appartient déjà à un autre utilisateur. Supprimez-y d’abord l’ancienne association.
+Cet appareil est déjà associé comme appareil personnel.
+Impression impossible
+Une partie n’a pas pu être lue
+Partage terminé
+L’association a été supprimée sur l’autre appareil
+La note n’existe pas
+Seulement JPEG, PNG, GIF ou WebP
+Dossier inaccessible
+La clé ne correspond pas, associez de nouveau
+La sauvegarde n’a pas pu être enregistrée
+Échec de l’enregistrement
+Trop d’essais, attendez une minute
+Trop d’essais, affichez un nouveau code
+Aucune application adaptée trouvée
+Les notifications sont désactivées, les rendez-vous ne peuvent pas être rappelés.
+Activer
+Nouveau rendez-vous
+Afficher dans la barre des tâches en arrière-plan
+Sinon, il ne reste que la petite icône près de l'horloge, si le bureau en affiche une.
+p. ex. dentiste
+Rendez-vous
+Le rendez-vous n'a pas pu être enregistré
+De quoi s'agit-il ?
+La correction ne fonctionne pas sur cet appareil, sa WebView Android est trop ancienne.

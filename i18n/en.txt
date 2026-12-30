@@ -1,0 +1,384 @@
+None
+Red
+Orange
+Yellow
+Green
+Turquoise
+Blue
+Purple
+Pink
+Brown
+Grey
+Lines
+Grid
+Dots
+Stripes
+Sunset
+Sky
+Meadow
+Mountains
+Flowers
+Stars
+Version by {0}
+Version
+Me
+Unknown
+Error
+Close
+Cancel
+Save
+Notes
+All notes
+Appointments
+Labels
+Storage
+Archive
+Bin
+Users & devices
+Backup
+Pair devices
+Settings
+Quit
+No device paired yet
+Not on Wi-Fi
+Connected: {0} of {1}
+No device reachable
+Sync
+One line
+Two lines
+Cards
+View
+Deleted notes disappear after 30 days.
+Empty the bin?
+These notes will be permanently deleted on all devices: {0}
+Delete permanently
+Empty
+Label
+Clear filter
+No phone paired yet.
+Not yet paired with the PC or another phone.
+Pair
+Hide hint
+Nothing found
+The bin is empty
+No appointments yet
+The archive is empty
+No notes yet
+Note
+Changed
+By
+Pinned
+Others
+Empty note
+2 versions
+Undo
+Clear selection
+Selected: {0}
+Select all
+Restore
+Delete permanently?
+Delete
+Colour
+Print
+Take out of the archive
+Archive
+Archived
+Move to bin
+Moved to bin
+New label
+Apply
+Title
+Note text
+Write a note …
+Please select some text first
+Redo
+Checkbox
+Bulleted list
+Numbered list
+Insert picture
+Take a photo
+Spelling
+Font size
+Normal
+Small
+Large
+Very large
+Heading
+Quote
+Bold
+Italic
+Underline
+Strikethrough
+Text colour
+Highlighter
+Alignment
+Left
+Centre
+Right
+Decrease indent
+Increase indent
+Pin
+Done
+The note will be permanently deleted on all devices.
+Appointment and reminder
+Colour and background
+Appearance
+Share with others
+The note is empty
+More
+Background
+Font size of the whole note
+Font
+Default
+Book
+Typewriter
+Handwriting
+In the bin
+Changed {0} by {1}
+Changed {0}
+shared with
+New note
+This note was changed in two places at the same time. Both versions are marked in colour in the text.
+Only {0}
+Keep everything, remove marking
+This note is no longer shared with you
+Changed at the same time: both versions are in the note
+This note was deleted or is no longer shared
+Changed by {0}
+Choose a note on the left or
+Shared with {0}
+Share with {0}?
+Share note?
+{0} will get the note and can change it too.
+Who should get the note and be able to change it?
+Never for this note
+Not now
+Please choose someone
+Share
+The note is still empty
+Shared note
+This note belongs to {0}. Only {0} can share it with more people.
+Remove from my list
+Share with
+Anyone deselected here loses the note on their device.
+Send to another app
+Copy text
+Copied
+Duplicate
+Copy
+Remove ticked lines
+Picture cannot be read
+This picture cannot be read
+Picture
+Medium
+Full width
+Align left
+Centre
+Remove picture
+Saved as a new note
+No notes to print
+Syncing only works on Wi-Fi
+Synced with {0}
+continued
+No note to print
+Laying out pages …
+Notes: {0} · Pages: {1}
+Saved
+That did not work
+Notes per sheet
+Two columns, continuous
+With 3 × 3, long notes get two fields or a whole column. If all notes are long, three stand side by side.
+Slightly smaller
+Landscape
+Colours and backgrounds
+Print date
+Save as PDF
+The password is wrong.
+e.g. Peter
+Welcome
+Your name is shown on shared notes later. Here on the PC you also manage all phones and users.
+Your name is shown on shared notes later. When you pair with the PC, the name comes from there.
+Your name
+Name of this device
+Let’s go
+Connected
+Last synced {0}
+Not synced yet
+Remove {0}
+Remove pairing?
+“{0}” will no longer be synced. The notes stay on both devices.
+Remove
+Pair device
+You are not on Wi-Fi right now. Pairing and syncing only work on Wi-Fi.
+Your device: all notes
+Manages your notes
+Belongs to {0}: shared notes only
+New device
+With the PC: go to “Users & devices” and “Pair device” there, then enter the code here. Two phones can also be paired directly.
+Show code
+Enter code
+This is you. Your devices have all notes.
+All devices are synced through this PC and backed up here
+Gets shared notes only
+Rename {0}
+Rename user
+Name
+Remove {0}?
+All devices of {0} will be disconnected. Private notes of {0} disappear from this PC but stay on their own devices.
+Pair own device
+Device for {0}
+Enter code from another device
+New user
+Name of the person
+Create
+Create user
+Who owns the other device?
+Me
+All notes are on both devices
+Another person
+Only notes that I share
+The code is valid for another {0} minutes.
+The code has expired. Please open it again.
+Paired with {0}
+The code was locked after too many failed attempts. Please open it again.
+Pairing code
+On the other device open the Notes app, choose “Pair devices” in the menu and then “Enter code”. Both must be on the same Wi-Fi.
+If this device is not found there, type in the address:
+no network
+Searching the Wi-Fi …
+Choose the device that is showing the code.
+Enter address
+Address of the other device, e.g. 192.168.0.20:47800
+Next
+Connecting …
+This device will be set up as one of {0}’s own devices. All notes of both devices are merged.
+This device will be set up for {0}. All notes, private ones too, are backed up on “{1}” and synced between the devices of {0}.
+The device belongs to {0}. Only shared notes are synced.
+Code from the other device
+Show the code there first
+Is showing a code
+Is not showing a code yet
+No device found yet. Is the app open there and on the same Wi-Fi?
+Language
+Same as system
+Light
+Dark
+Font size of the app
+List
+New notes start with
+Always sync immediately
+Even when the app is closed. Shows a permanent notification and uses a little more battery. Without this setting the phone syncs when you open the app, when it joins the Wi-Fi and about every 15 minutes.
+Start in the background at login
+Then the PC is always ready when the phone joins the Wi-Fi.
+Keep running in the background when closed
+Quit from the icon in the panel.
+Access for other programs (API)
+Other programs on the home network can read and write notes with a key. Address:
+Read only
+Read and write
+Delete access
+Create access
+e.g. Media library
+Key
+Please copy it now, it is shown only once.
+Name of the program
+Read only
+Deleted and missing notes are brought back from “{0}”. Newer notes are always kept.
+Also reset changed notes
+Their text is set back to the backup, on the phones too.
+Brought back: {0}, reset: {1}, unchanged: {2}
+Backups are stored in:
+Change folder
+Backed up
+Back up now
+Back up automatically every day
+Only if something has changed. The last 14 are kept.
+The backup also contains the private notes of managed users.
+Existing backups
+Bring back
+None yet
+As a file
+Download
+Bring back from file
+The dictionary could not be loaded
+Add to dictionary
+Ignore
+No suggestions
+Checking is switched off.
+No mistakes found
+Choose languages
+A word counts as correct if one of the chosen languages knows it. Checking works without the internet.
+Own words
+At the appointment
+This time has already passed
+Date
+Time
+Remind (before)
+Repeat
+Everyone the note is shared with will be reminded.
+Remove appointment
+Reopen
+Done
+Reminder
+In 10 minutes
+In 1 hour
+Take photo
+Camera
+No camera found
+The camera is in use or not allowed
+Notes is already running with this data folder, perhaps in another window or another login.
+The Notes core has stopped.
+Notes keeps running
+Syncing with the phone stays on. To quit: bottom left in the menu or from the icon in the panel.
+Open Notes
+Folder for backups
+Once
+Daily
+Weekly
+Monthly
+Yearly
+Notes are synced on the Wi-Fi
+Reminders
+Permanent sync
+Sections
+Menu
+Search
+Search notes
+Password
+Log in
+Pairing is not open on the other device
+Both devices already belong to different users. Please remove the old pairing on the phone first.
+Please log in
+Please enter a name
+Please try again
+The other device could not prove the code
+That is you
+This is not a backup of this app
+This is already your own device. Please pair it as your own device.
+The code has 8 digits
+The code is wrong
+This device already belongs to another user. Please remove the old pairing there first.
+This device is already paired as your own device.
+Printing not possible
+A part could not be read
+Sharing ended
+The pairing was removed on the other device
+The note does not exist
+Only JPEG, PNG, GIF or WebP
+Folder not reachable
+The key does not match, please pair again
+The backup could not be stored
+Saving failed
+Too many attempts, please wait a minute
+Too many attempts, please show a new code
+No suitable app found
+Notifications are switched off, appointments cannot remind you.
+Switch on
+New appointment
+Show in the taskbar while in the background
+Otherwise only the small icon next to the clock remains, if the desktop shows one.
+e.g. dentist
+Appointment
+The appointment could not be saved
+What is it about?
+Spell checking does not work on this device, its Android WebView is too old.

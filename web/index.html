@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- EN: Frame of the interface; everything else is built by app.js. | DE: Gerüst der Oberfläche; alles Weitere baut app.js auf. | FR : Cadre de l'interface ; app.js construit le reste. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Notizen</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <nav id="side" aria-label="Bereiche"></nav>
+  <div id="shade"></div>
+  <main id="listpane">
+    <header id="top">
+      <button class="ic" id="menu" aria-label="Menü"></button>
+      <label id="searchbox"><span id="sicon"></span><input id="q" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen" autocomplete="off"></label>
+      <button class="ic" id="viewbtn" aria-label="Darstellung"></button>
+      <button class="ic" id="printbtn" aria-label="Drucken" hidden></button>
+      <button class="ic" id="syncbtn" aria-label="Abgleich"></button>
+    </header>
+    <header id="selbar" hidden></header>
+    <div id="ring"></div>
+    <div id="hint"></div>
+    <div id="list"></div>
+    <button id="fab" aria-label="Neue Notiz"></button>
+  </main>
+  <section id="editpane" aria-label="Notiz"></section>
+</div>
+<div id="print"></div>
+<div id="layer"></div>
+<div id="toast" role="status"></div>
+<script src="lang.js"></script>
+<script src="alt.js"></script>
+<script src="i18n.js"></script>
+<script src="icons.js"></script>
+<script src="editor.js"></script>
+<script src="druck.js"></script>
+<script src="spell.js"></script>
+<script src="termin.js"></script>
+<script src="settings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

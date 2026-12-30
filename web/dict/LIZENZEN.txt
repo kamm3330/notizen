@@ -1,0 +1,5 @@
+Hunspell (WebAssembly): (LGPL-2.0 OR GPL-2.0 OR MPL-1.1)
+dictionary-de 3.0.0: (GPL-2.0 OR GPL-3.0)  https://github.com/wooorm/dictionaries/tree/main/dictionaries/de
+dictionary-en-gb 3.0.0: (MIT AND BSD)  https://github.com/wooorm/dictionaries/tree/main/dictionaries/en-gb
+dictionary-en 4.0.0: (MIT AND BSD)  https://github.com/wooorm/dictionaries/tree/main/dictionaries/en
+dictionary-fr 3.0.0: MPL-2.0  https://github.com/wooorm/dictionaries/tree/main/dictionaries/fr

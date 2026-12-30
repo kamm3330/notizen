@@ -1,0 +1,10 @@
+Notizen: MIT (LICENSE)
+
+EN: Included parts. | DE: Mitgelieferte Bausteine. | FR: Composants fournis.
+- Hunspell (WebAssembly), web/spell: LGPL-2.0 / GPL-2.0 / MPL-1.1
+- Dictionaries / Wörterbücher / Dictionnaires, web/dict: web/dict/LIZENZEN.txt
+  (separate data files, some under GPL / eigene Datendateien, teils GPL / fichiers séparés, en partie GPL)
+- org.json (Android), Apache 2.0: https://android.googlesource.com/platform/libcore
+AppImage:
+- Electron (MIT), Chromium: LICENSE, LICENSES.chromium.html
+- OpenJDK (GPL v2 + Classpath Exception): resources/jre/legal

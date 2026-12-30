@@ -1,0 +1,27 @@
+Am anderen Gerät ist kein Koppeln geöffnet
+Beide Geräte gehören schon zu verschiedenen Benutzern. Bitte zuerst am Handy die alte Kopplung entfernen.
+Bitte anmelden
+Bitte einen Namen eingeben
+Bitte noch einmal versuchen
+Das andere Gerät konnte den Code nicht nachweisen
+Das bist du selbst
+Das ist keine Sicherung dieser App
+Das ist schon dein eigenes Gerät. Bitte als eigenes Gerät koppeln.
+Das Passwort stimmt nicht.
+Der Code hat 8 Ziffern
+Der Code stimmt nicht
+Dieses Gerät gehört schon zu einem anderen Benutzer. Bitte zuerst dort die alte Kopplung entfernen.
+Dieses Gerät ist schon als dein eigenes Gerät gekoppelt.
+Drucken nicht möglich
+Ein Teil konnte nicht gelesen werden
+Freigabe beendet
+Kopplung wurde am anderen Gerät aufgehoben
+Notiz gibt es nicht
+Nur JPEG, PNG, GIF oder WebP
+Ordner nicht erreichbar
+Schlüssel passt nicht, bitte neu koppeln
+Sicherung konnte nicht abgelegt werden
+Speichern fehlgeschlagen
+Zu viele Versuche, bitte eine Minute warten
+Zu viele Versuche, bitte neuen Code anzeigen
+Keine passende App gefunden
