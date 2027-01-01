@@ -394,3 +394,162 @@ Les autres navigateurs devront ensuite se reconnecter.
 Le mot de passe n'est pas géré ici
 Le mot de passe actuel est incorrect
 Le nouveau mot de passe doit comporter au moins 6 caractères
+Agenda
+Inviter quelqu’un
+Accepté
+Peut-être
+Refusé
+Pas encore de réponse
+Sem. {0}
+Retour
+Aujourd’hui
+Semaine
+Mois
+Année
+Journée entière
+Aucun rendez-vous
+Sem.
+Importer un fichier d’agenda
+Exporter l’agenda
+Gérer les agendas
+Le jour même à 8 h
+La veille au soir à 18 h
+La veille à 9 h
+Deux jours avant à 18 h
+Aucun rappel
+Aucun rendez-vous dans le fichier
+Réponse à une invitation
+Rendez-vous annulé
+{0} a annulé ce rendez-vous :
+{0} rendez-vous
+Choisir
+Veuillez d’abord choisir qui vous êtes
+Ajouté à l’agenda
+Invitation de {0}
+Ce rendez-vous est déjà dans l’agenda et sera mis à jour.
+Je suis
+Envoyer la réponse à {0}
+Refuser
+Accepter
+Mes rendez-vous
+« – » garde les couleurs du fichier.
+Comme dans le fichier
+Nouveaux : {0}, modifiés : {1}, déjà présents : {2}
+illisibles : {0}
+Dans cet agenda
+Par exemple « Déchets » ou « Jours fériés ». Laisser vide : vers vos propres rendez-vous. Les entrées avec un nom d’agenda n’apparaissent pas parmi les notes.
+Importer
+Envoyer
+Télécharger d’abord le fichier, puis le joindre à l’e-mail. La messagerie du destinataire le reconnaît comme rendez-vous.
+Écrire un e-mail
+Tous les rendez-vous
+Quels rendez-vous ?
+Le fichier (.ics) peut être importé dans tout programme d’agenda.
+Envoyer
+Modifier {0}
+Les {0} entrées de cet agenda seront supprimées sur tous les appareils.
+Aucun agenda importé.
+Ne pas modifier
+Adresse e-mail non valide : {0}
+Veuillez d’abord saisir un rendez-vous
+Seule la personne qui a invité peut inviter d’autres personnes
+Veuillez aussi saisir votre propre adresse e-mail
+Annulé : {0}
+Invitation : {0}
+Invités : {0}
+À la maison (par l’application)
+Inviter à la maison
+Autres (e-mail, messagerie)
+Adresses e-mail des invités, une par ligne
+Depuis les contacts
+Votre adresse e-mail (pour les réponses)
+L’invitation part comme fichier d’agenda vers votre messagerie par « Partager ». Quand une réponse arrive, ouvrir sa pièce jointe avec Notes : on voit alors ici qui a accepté. Sans adresse, seul le rendez-vous est envoyé, p. ex. par messagerie instantanée.
+Annuler pour tous
+Venez-vous ?
+Taille du texte de la liste
+Taille du texte de l’agenda
+Le texte aura cette taille
+Plus petit
+Plus grand
+Votre adresse e-mail (pour les invitations)
+Tous les {0} jours
+Toutes les {0} semaines
+Tous les {0} mois
+Tous les {0} ans
+jusqu’à : {0}
+Répéter jusqu’au (vide = toujours)
+La fin est avant le début
+Ce rendez-vous est passé et ne sonnera pas
+Fin (date)
+Fin (heure)
+Lieu
+Après une modification, veuillez renvoyer l’invitation.
+Inviter
+Dans l’agenda
+Ce n’est pas un fichier d’agenda
+Trop d’entrées dans le fichier
+Aucun rendez-vous avec cet invité pour cette réponse
+Ce message concerne un rendez-vous de quelqu’un d’autre
+Il existe déjà une version plus récente de ce rendez-vous
+Ce rendez-vous n’est pas dans votre agenda
+Pas une invitation
+Veuillez saisir une adresse e-mail valide
+Une partie de cette note a été protégée avec un autre mot de passe sur un autre appareil.
+Saisir l'autre mot de passe
+La note a été verrouillée
+Non enregistré
+La note est verrouillée, les dernières modifications ne sont pas encore enregistrées.
+Abandonner les modifications
+Retour à la note
+Toutes les personnes avec qui la note est partagée ont aussi besoin du mot de passe.
+Protéger par mot de passe
+Retirer la protection
+Les notes protégées ne sont pas imprimées. Veuillez les ouvrir et les imprimer une à une.
+Note protégée
+Les deux mots de passe sont différents.
+Répéter le mot de passe
+Afficher le mot de passe
+Cette note est protégée par un mot de passe.
+Ouvrir
+La note a été verrouillée entre-temps. Saisissez le mot de passe pour enregistrer.
+La liste n'affichera alors plus que le titre. Le texte et les images sont chiffrés sur tous les appareils.
+Cette note n'a pas encore de titre, la liste affichera donc « Note protégée ».
+Important : sans le mot de passe, personne ne peut rouvrir la note. Il ne peut pas être réinitialisé.
+Protéger
+La note est maintenant protégée
+Retirer la protection par mot de passe ?
+Le texte et les images seront de nouveau lisibles sans mot de passe, sur tous les appareils.
+Retirer la protection
+Protection par mot de passe retirée
+Autre mot de passe
+Cette note est protégée par un mot de passe
+Cette note n'a pas de mot de passe
+Seul le propriétaire peut changer le mot de passe
+Le mot de passe doit comporter au moins 4 caractères
+Une partie de cette note a un autre mot de passe. Veuillez d'abord l'ouvrir avec celui-ci.
+Une image de cette note n'est pas encore arrivée. Veuillez réessayer plus tard.
+Se connecter au serveur
+Comment souhaitez-vous utiliser Notes ?
+Réactiver la synchronisation
+Seulement sur cet appareil
+Sans serveur. Toutes les notes restent ici, rien n'est synchronisé. Modifiable à tout moment.
+Notes fonctionne maintenant seulement sur cet appareil
+Autre appareil ou saisir une adresse
+Pour un deuxième téléphone ou si le serveur n'est pas trouvé
+Se connecter à « {0} »
+Serveur trouvé : {0}
+déjà associé
+Recherche du serveur Notes en Wi-Fi …
+Aucun serveur trouvé. Le conteneur Docker est-il démarré et cet appareil est-il sur le même Wi-Fi ? La recherche continue.
+Votre nom apparaîtra sur les notes partagées. En associant le serveur, le nom vient de celui-ci.
+Sur le PC, ouvrir dans le navigateur et se connecter :
+Y choisir « Utilisateurs et appareils », puis « Associer un appareil ».
+Saisir ici le code affiché.
+Les notes déjà présentes sur cet appareil iront aussi sur le serveur.
+Avec le serveur ou d'autres appareils
+La synchronisation est en pause. L'association est conservée et reprend dès que vous la réactivez.
+Toutes les notes restent ici. Pensez à faire une sauvegarde de temps en temps (dans le menu à gauche).
+Ces sauvegardes se trouvent dans l'application. Si l'appareil est perdu ou l'application supprimée, elles disparaissent. Enregistrez donc de temps en temps un fichier ailleurs.
+Enregistrer comme fichier
+Fichier
+La synchronisation y est désactivée

@@ -48,6 +48,7 @@ public class Main {
             }
             api.password = pw;
         }
+        sync.server = api.env.optBoolean("linux");
         Http http = new Http(port, api);
         sync.port = http.port();
         sync.start(Sync.PORT);

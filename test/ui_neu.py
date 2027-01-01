@@ -27,7 +27,7 @@ try:
     s.js("S.list = []; [...document.querySelectorAll('#side button')].find(b => b.textContent === 'Termine').click()"); s.wait("S.view === 'due' && S.list.length === 2"); t('offene zuerst', s.js('S.list[0].id') == nid)
     # 1.1.2: "+" in der Terminliste, Titel im Dialog
     s.click('#fab'); s.wait("document.querySelector('.dlg input[placeholder=\"z. B. Zahnarzt\"]')"); s.shot(out + '/n3b_neuer_termin.png')
-    s.js("document.querySelector('.dlg input[placeholder]').value = 'Friseur'; document.querySelectorAll('.dlg .sw button')[document.querySelectorAll('.dlg .sw button').length - 1].click()"); s.text('Speichern'); s.wait("S.list.length === 3 && document.querySelector('#duebar .due')")
+    s.js("document.querySelector('.dlg input[placeholder]').value = 'Friseur'; document.querySelectorAll('.dlg .quick button')[document.querySelectorAll('.dlg .quick button').length - 1].click()"); s.text('Speichern'); s.wait("S.list.length === 3 && document.querySelector('#duebar .due')")
     t('neuer Termin', [x['title'] for x in s.js('S.list')].count('Friseur') == 1)
     s.js("closeEditor(true).then(plus)"); s.wait("dialogs.length === 1"); s.text('Speichern'); s.wait("S.list.length === 4"); t('ohne Titel', 'Termin' in [x['title'] for x in s.js('S.list')]); did = [x['id'] for x in s.js('S.list') if x['title'] == 'Termin'][0]
     s.js('closeEditor(true)'); s.wait('!E.open')

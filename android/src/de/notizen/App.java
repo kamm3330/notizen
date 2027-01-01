@@ -106,6 +106,7 @@ public class App extends Application {
      * FR: Toutes les 15 minutes en Wi-Fi, et aussitôt que le Wi-Fi se connecte.
      */
     void schedule() {
+        if (solo()) return;
         try {
             JobScheduler js = getSystemService(JobScheduler.class);
             if (js.getPendingJob(1) == null)
@@ -117,12 +118,29 @@ public class App extends Application {
         } catch (Exception e) { android.util.Log.w("Notizen", "Hintergrundabgleich", e); }
     }
 
+    private static SharedPreferences prefs() { return me.getSharedPreferences("app", MODE_PRIVATE); }
+    static boolean solo() { return prefs().getBoolean("solo", false); }
+    /**
+     * EN: Used on this device only: no background sync at all.
+     * DE: Nur auf diesem Gerät benutzt: gar kein Abgleich im Hintergrund.
+     * FR: Utilisé seulement sur cet appareil : aucune synchronisation en arrière-plan.
+     */
+    static void solo(boolean on) {
+        if (on == solo()) return;
+        prefs().edit().putBoolean("solo", on).apply();
+        if (!on) { me.schedule(); return; }
+        JobScheduler js = me.getSystemService(JobScheduler.class); js.cancel(1); js.cancel(2);
+        try { me.getSystemService(ConnectivityManager.class).unregisterNetworkCallback(PendingIntent.getBroadcast(me, 1, new Intent(me, Wake.class).setAction("de.notizen.WLAN"), PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0))); }
+        catch (RuntimeException e) { /* was not there | war nicht da | n'existait pas */ }
+    }
+
     /**
      * EN: Starts a single background sync.
      * DE: Startet einen einzelnen Hintergrundabgleich.
      * FR: Lance une synchronisation unique en arrière-plan.
      */
     static void soon(long delay) {
+        if (solo()) return;
         try {
             me.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(2, new ComponentName(me, SyncJob.class)).setMinimumLatency(delay).setOverrideDeadline(delay + 60000).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
         } catch (Exception e) { android.util.Log.w("Notizen", "Auftrag", e); }

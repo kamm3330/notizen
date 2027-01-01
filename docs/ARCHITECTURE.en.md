@@ -17,8 +17,8 @@ One core in Java and one interface in HTML/JavaScript are used everywhere. Andro
 
 | Folder | Content |
 |---|---|
-| `core/de/notizen/` | `Core` store, `Merge` versions and merging, `Sync` sync and pairing, `Reminders` appointments, `Api` and `Http` server, `Text`, `Lang` |
-| `web/` | `app.js` list and frame, `editor.js` editor, `spell.js` + `spell/` spelling, `termin.js` appointments and camera, `druck.js` printing, `settings.js` dialogs, `i18n.js` translation, `icons.js`, `alt.js` (old WebViews), `style.css` |
+| `core/de/notizen/` | `Core` store, `Merge` versions and merging, `Sync` sync and pairing, `Ics` calendar files, `Lock` notes with a password, `Reminders` appointments, `Api` and `Http` server, `Text`, `Lang` |
+| `web/` | `app.js` list and frame, `editor.js` editor, `spell.js` + `spell/` spelling, `kalender.js` calendar, invitations, text sizes, `termin.js` appointments and camera, `modus.js` with server or alone, `schloss.js` notes with a password, `druck.js` printing, `settings.js` dialogs, `i18n.js` translation, `icons.js`, `alt.js` (old WebViews), `style.css` |
 | `web/dict/`, `web/lang/` | dictionaries and languages (both generated) |
 | `android/` | `App` holds the core, `MainActivity` window, `Bell` reminders, `SyncJob`, `LiveService`, `Wake`, `Bilder` picture exchange |
 | `linux/` | `Main.java` start, `app/main.js` window, `app/preload.js` bridge |
@@ -62,6 +62,12 @@ The interface talks only to the core on the own device. Outside Docker it needs 
 
 **Reminders:** the appointment is synced in part `m`. Each device remembers for itself whether it has rung. Android sets an exact alarm for the next one (`Bell`), Linux checks every few seconds and shows a desktop notification. On Linux the program has to be running, in the window or in the background.
 
+**Calendar:** Every appointment is a note, its fields are in part `m`. `kalender.js` draws week, month and year, `Ics.java` reads and writes files. Used are iCalendar (RFC 5545) and from iTIP (RFC 5546) `REQUEST`, `REPLY`, `CANCEL` and `PUBLISH`. iMIP (RFC 6047) and CalDAV (RFC 4791/6638) are not built in: the file goes to the mail program through “Share”, so the app needs neither a mail account nor a server. Rules the app cannot repeat itself (“last Friday of the month”, exceptions) become single appointments from one year back to two years ahead.
+
+**With server or alone:** `settings.solo` is `true` (this device only), `false` (syncs) or missing (not chosen yet). Alone, the core sends nothing, does not answer searches and refuses syncs (`Sync.solo`); Android plans no background jobs. Pairings are kept, pairing again switches syncing back on. A server answers searches with `"server":true`.
+
+**Notes with a password:** in part `c`, `blocks` is then empty and `lock` is added, a list of envelopes. Each holds the blocks, encrypted with a random key of the note (AES-256-GCM), and that key, encrypted with the password (PBKDF2-SHA256, 200,000 rounds). Pictures are encrypted the same way (files start with `NZL1`); every device deletes the readable files as soon as the protection arrives there. Syncing does not need the password: after changes at the same time all envelopes stay and are merged only on opening. The key of an opened note is kept in memory only; the interface knows it by a token and locks after 5 minutes without input. Title, colour, appointment and place stay readable. Older backups contain the earlier text. Devices with a version before 1.4 show protected notes as empty.
+
 **Printing:** `druck.js` measures each note in the browser. With 3 × 3 it takes 1, 2 or 3 fields of a column; whatever does not fit continues in the next column.
 
 ## Languages
@@ -84,6 +90,9 @@ The German text is the key: `tr('Speichern')`. To change or add a text:
 | `docker compose -f docker/compose.yml up -d --build` | server |
 | `test/kern.sh` | core, sync, permissions, appointments, 1000 random changes |
 | `test/ui_test.py FOLDER a\|b`, `test/ui_neu.py FOLDER` | interface in Chromium, with screenshots |
+| `test/ui_kalender.py FOLDER` | calendar, import, invitation there and back, text sizes |
+| `test/ui_schloss.py FOLDER` | notes with a password on PC and phone |
+| `test/ui_modus.py FOLDER` | first start of the phone, with and without server |
 | `test/ui_lang.py FOLDER PORT fr en` | languages: German leftovers, clipped texts |
 | `test/api_test.sh ADDRESS PASSWORD` | API and login of a Docker server |
 | `test/ui_docker.py FOLDER`, `test/docker_sync.py PORT PASSWORD`, `test/firefox.py …` | Docker mode: login and password, two phones via the server, Firefox (empty test server only) |

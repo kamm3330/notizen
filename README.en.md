@@ -5,8 +5,13 @@
 Notes app for Android and Linux that syncs only within your own Wi-Fi. No account, no cloud, no ads.
 
 - **Writing:** boxes to tick, lists, headings, four font sizes, bold/italic/underlined, text colour, marker, pictures and camera photos, 11 colours, 10 backgrounds, 4 fonts, labels, pinning, archive, bin, search, light/dark
+- **Notes with a password:** the overview only shows the title. Text and pictures are encrypted (AES-256), also on the server and in backups. Without the password they cannot be recovered
+- **With or without a server:** at its first start the Android app looks for the server by itself. It works just as well alone on one device, without Docker and without syncing, with its own backup
 - **Spelling:** wrong words are underlined, tapping shows suggestions. Works without internet, several languages at once
 - **Appointments:** date, time, reminder in advance, repetition; separate view "Appointments"
+- **Calendar:** week, month, year; appointments with colour, end, place, all-day and repetition. Import and export waste collection, holidays etc. as `.ics`
+- **Inviting:** users at home directly, everybody else through “Share” by e-mail (answers come back as a calendar file) or messenger
+- **Text size** of note list and calendar adjustable separately
 - **Languages:** German, English, French
 - **List:** table with one or two lines, or cards in the colour of the note, newest first, with date and (once there are several users) name
 - **Share menu (Android):** text and pictures from any app as a new note
@@ -35,6 +40,10 @@ For users created on the PC, their private notes are also stored on the PC (to s
 ## Reminders
 
 At the first appointment the phone asks whether the app may show notifications. On Linux the program must be running; there is a setting to start it in the background at login. “Notizen” then stays visible as an entry in the taskbar and as an icon next to the clock (can be switched off in the settings). Docker itself does not ring, the devices do. For shared notes everybody involved is reminded.
+
+## On one device only
+
+Install `Notizen.apk`, enter a name and choose “Only on this device”. The app then sends nothing and answers no other device. It makes a daily backup inside the app; “Backup” → “Save as file” puts a copy somewhere else, and on a new device “Bring back from file” brings it back. You can switch at any time: “Connect to server” in the menu takes the existing notes along, and in the settings under “Sync” a paired device can be set to “Only on this device”. The pairing is then only paused.
 
 ## Docker (recommended)
 

@@ -28,3 +28,20 @@ Keine passende App gefunden
 Das Passwort wird hier nicht verwaltet
 Das bisherige Passwort stimmt nicht
 Das neue Passwort braucht mindestens 6 Zeichen
+Das ist keine Kalenderdatei
+Zu viele Einträge in der Datei
+Kein Termin in der Datei
+Zu dieser Antwort gibt es hier keinen Termin mit diesem Gast
+Diese Nachricht gehört zu einem Termin von jemand anderem
+Es gibt schon eine neuere Fassung dieses Termins
+Dieser Termin steht nicht in deinem Kalender
+Keine Einladung
+Nur wer eingeladen hat, kann weitere Gäste einladen
+Bitte eine gültige E-Mail-Adresse eingeben
+Diese Notiz ist mit einem Passwort geschützt
+Diese Notiz hat kein Passwort
+Nur der Besitzer kann das Passwort ändern
+Das Passwort braucht mindestens 4 Zeichen
+Ein Teil dieser Notiz hat ein anderes Passwort. Bitte zuerst damit öffnen.
+Ein Bild dieser Notiz ist noch nicht da. Bitte später noch einmal versuchen.
+Der Abgleich ist dort ausgeschaltet

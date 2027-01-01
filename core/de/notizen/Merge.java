@@ -150,6 +150,8 @@ public final class Merge {
                 String t1 = x.optString("title"), t2 = y.optString("title");
                 r.put("title", t1.equals(t2) || t1.isEmpty() ? t2 : t2.isEmpty() ? t1 : t1 + " | " + t2);
                 r.put("blocks", blocks(x, y));
+                JSONArray l = Lock.join(x, y);
+                if (l != null) r.put("lock", l);
             }
             r.put("vv", join(a.optJSONObject("vv"), b.optJSONObject("vv")));
             return r;

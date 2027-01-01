@@ -58,6 +58,7 @@ public class Api implements Http.Handler {
     public Http.Res handle(Http.Req q) throws Exception {
         String p = q.path, host = q.from.getHostAddress();
         if (p.equals("/peer") && q.method.equals("POST")) {
+            if (sync.solo()) throw new Http.Err(503, "Der Abgleich ist dort ausgeschaltet");
             synchronized (core) { if (!core.obj("peers").has(q.head.getOrDefault("x-dev", ""))) throw new Http.Err(403, "nicht gekoppelt"); }
             return new Http.Res("application/octet-stream", sync.serve(q.head.get("x-dev"), q.body(120000000), host));
         }
@@ -151,13 +152,15 @@ public class Api implements Http.Handler {
                 for (int i = 0; i < ts.length(); i++) if (eq(ts.getJSONObject(i).optString("hash"), tok)) t = ts.getJSONObject(i);
             }
             if (t == null) throw new Http.Err(401, "Zugangsschlüssel fehlt oder ist falsch");
-            if (write && t.optBoolean("readonly")) throw new Http.Err(403, "Dieser Zugang darf nur lesen");
+            if (write && t.optBoolean("readonly") && !p.matches("notes/[^/]+/(unlock|close)")) throw new Http.Err(403, "Dieser Zugang darf nur lesen");
         }
         String[] s = p.split("/");
-        String m = q.method.equals("HEAD") ? "GET" : q.method;
+        String m = q.method.equals("HEAD") ? "GET" : q.method, mark = q.head.containsKey("x-lock") ? q.head.get("x-lock") : q.query.get("lock");
         if (p.equals("info") && m.equals("GET"))
             return json(new JSONObject().put("app", "notizen").put("api", 1).put("version", Core.VERSION).put("date", Core.DATE).put("device", core.state.optString("name")).put("user", core.state.optString("uname")).put("seq", core.seq));
         if (p.equals("changes") && m.equals("GET")) {
+            // EN: a note stays open as long as its page is | DE: eine Notiz bleibt offen, solange ihre Seite es ist | FR: une note reste ouverte tant que sa page l'est
+            core.lock.session(mark, null);
             long since = num(q, "since"), end = System.currentTimeMillis() + Math.min(25, q.query.containsKey("wait") ? num(q, "wait") : 25) * 1000;
             synchronized (core) {
                 while (core.seq == since && System.currentTimeMillis() < end) core.wait(Math.max(1, end - System.currentTimeMillis()));
@@ -165,14 +168,26 @@ public class Api implements Http.Handler {
             }
         }
         if (p.equals("labels") && m.equals("GET")) return json(new JSONObject().put("labels", labels()));
+        if (p.equals("calendar.ics") && m.equals("GET")) return calendar(q);
+        if (p.equals("calendar") && m.equals("POST")) {
+            JSONObject o = new JSONObject().put("cal", q.query.getOrDefault("cal", "")).put("color", q.query.getOrDefault("color", ""));
+            if (q.query.containsKey("lead")) o.put("lead", num(q, "lead")); else if ("1".equals(q.query.get("silent"))) o.put("silent", true); else o.put("keepLead", true);
+            return json(Ics.load(core, Ics.decode(q.body(20000000)), o));
+        }
         if (s[0].equals("images")) {
-            if (s.length == 1 && m.equals("POST")) return json(new JSONObject().put("image", core.putImage(q.body(40000000))));
+            if (s.length == 1 && m.equals("POST")) {
+                byte[] d = q.body(40000000);
+                if (mark == null) return json(new JSONObject().put("image", core.putImage(d)));
+                Lock.Session o = core.lock.session(mark, null); if (o == null) throw new Lock.Closed();
+                return json(new JSONObject().put("image", core.lock.addImage(o, d)));
+            }
             if (s.length == 2 && m.equals("GET")) {
                 File f = core.image(s[1]);
                 if (!f.exists()) throw new Http.Err(404, "Bild ist (noch) nicht da");
-                byte[] d = Core.bytes(f);
+                byte[] d = Core.bytes(f); boolean secret = Lock.sealed(d);
+                if (secret) d = Lock.show(core.lock.session(mark, null), d);
                 Http.Res r = new Http.Res(Core.mime(d), d);
-                r.head.put("Cache-Control", "private, max-age=31536000, immutable");
+                r.head.put("Cache-Control", secret ? "no-store" : "private, max-age=31536000, immutable");
                 return r;
             }
         }
@@ -189,8 +204,15 @@ public class Api implements Http.Handler {
                 String id = s[1];
                 JSONObject n;
                 synchronized (core) { n = core.notes.get(id); if (core.gone(n)) throw new Http.Err(404, "Notiz gibt es nicht"); n = Merge.copy(n); }
-                if (s.length == 2 && m.equals("GET")) return json(core.flat(n, true));
-                if (s.length == 2 && (m.equals("PATCH") || m.equals("PUT"))) return json(core.flat(core.edit(id, body(q)), true));
+                Lock.Session o = core.lock.session(mark, id);
+                if (s.length == 2 && m.equals("GET")) return json(core.lock.flat(n, o));
+                if (s.length == 3 && m.equals("POST") && s[2].equals("close")) { core.lock.close(mark); return json(new JSONObject().put("ok", true)); }
+                if (s.length == 3 && m.equals("POST") && s[2].matches("lock|unlock|free")) {
+                    if (s[2].equals("free")) core.lock.free(id, o);
+                    else { String pw = body(q).getString("password"); o = s[2].equals("lock") ? core.lock.protect(id, pw, o) : core.lock.unlock(id, pw, o); }
+                    synchronized (core) { n = core.notes.get(id); if (core.gone(n)) throw new Http.Err(404, "Notiz gibt es nicht"); return json(core.lock.flat(n, o).put("lock", s[2].equals("free") ? "" : o.token)); }
+                }
+                if (s.length == 2 && (m.equals("PATCH") || m.equals("PUT"))) return json(core.lock.flat(core.edit(id, body(q), o), o));
                 if (s.length == 2 && m.equals("DELETE")) {
                     if ("1".equals(q.query.get("forever"))) core.destroy(id); else core.edit(id, new JSONObject().put("trashed", true));
                     return json(new JSONObject().put("ok", true));
@@ -198,14 +220,38 @@ public class Api implements Http.Handler {
                 if (s.length == 3 && s[2].equals("append") && m.equals("POST")) {
                     JSONObject b = body(q);
                     synchronized (core) {
-                        JSONArray bl = Merge.copy(core.notes.get(id)).getJSONObject("c").getJSONArray("blocks"), add = b.has("blocks") ? b.getJSONArray("blocks") : Text.blocks(b.getString("text"));
+                        JSONObject c = core.notes.get(id).getJSONObject("c");
+                        JSONArray bl = (Lock.locked(c) ? Lock.read(core.notes.get(id), o) : Merge.copy(c)).getJSONArray("blocks"), add = b.has("blocks") ? b.getJSONArray("blocks") : Text.blocks(b.getString("text"));
                         for (int i = 0; i < add.length(); i++) bl.put(add.get(i));
-                        return json(core.flat(core.edit(id, new JSONObject().put("blocks", bl)), true));
+                        return json(core.lock.flat(core.edit(id, new JSONObject().put("blocks", bl), o), o));
                     }
                 }
             }
         }
         throw new Http.Err(404, "gibt es nicht");
+    }
+
+    /**
+     * EN: Calendar file: ?id= one appointment, ?cal= one calendar ("" = own), otherwise everything.
+     * DE: Kalenderdatei: ?id= ein Termin, ?cal= ein Kalender ("" = eigene), sonst alles.
+     * FR: Fichier d'agenda : ?id= un rendez-vous, ?cal= un agenda ("" = les propres), sinon tout.
+     */
+    Http.Res calendar(Http.Req q) throws Exception {
+        String cal = q.query.get("cal"), id = q.query.get("id"), text;
+        synchronized (core) {
+            List<JSONObject> l = new ArrayList<>();
+            if (id == null) l = Ics.entries(core, cal); else { JSONObject n = core.notes.get(id); if (core.gone(n) || n.getJSONObject("m").optLong("due") == 0) throw new Http.Err(404, "Notiz gibt es nicht"); l.add(n); }
+            text = Ics.write(l, id == null ? "" : "PUBLISH", id != null ? "" : cal == null || cal.isEmpty() ? "Notizen" : cal, null);
+        }
+        Http.Res r = new Http.Res("text/calendar; charset=utf-8", text.getBytes("UTF-8"));
+        r.head.put("Content-Disposition", "attachment; filename=\"" + (id != null ? "termin" : "kalender") + ".ics\"");
+        return r;
+    }
+    /** EN: own address for invitations. DE: eigene Adresse für Einladungen. FR: propre adresse pour les invitations. */
+    private JSONObject me(JSONObject b) throws JSONException {
+        JSONArray a = Reminders.people(new JSONArray().put(new JSONObject().put("mail", b.optString("mail")).put("name", core.state.optString("uname"))));
+        if (a.length() == 0) throw new IllegalArgumentException("Bitte eine gültige E-Mail-Adresse eingeben");
+        return a.getJSONObject(0);
     }
 
     /**
@@ -250,7 +296,7 @@ public class Api implements Http.Handler {
         if (p.equals("backups") && !post) {
             JSONArray a = new JSONArray();
             File[] fs = core.backupDir().listFiles((d, n) -> n.matches("notizen-[\\w-]+\\.zip"));
-            if (fs != null) { Arrays.sort(fs, (x, y) -> y.getName().compareTo(x.getName())); for (File f : fs) a.put(new JSONObject().put("name", f.getName()).put("size", f.length()).put("time", f.lastModified())); }
+            if (fs != null) { fs = Arrays.stream(fs).filter(f -> !f.getName().equals("notizen-import.zip")).toArray(File[]::new); Arrays.sort(fs, (x, y) -> y.getName().compareTo(x.getName())); for (File f : fs) a.put(new JSONObject().put("name", f.getName()).put("size", f.length()).put("time", f.lastModified())); }
             return json(new JSONObject().put("dir", core.backupDir().getPath()).put("files", a));
         }
         if (!post) throw new Http.Err(404, "gibt es nicht");
@@ -259,12 +305,24 @@ public class Api implements Http.Handler {
             if (q.query.containsKey("file")) {
                 String n = q.query.get("file");
                 if (!n.matches("notizen-[\\w-]+\\.zip")) throw new Http.Err(400, "Datei");
-                try (InputStream in = new FileInputStream(new File(core.backupDir(), n))) { return json(core.restore(in, all)); }
+                File f = new File(core.backupDir(), n);
+                try (InputStream in = new FileInputStream(f)) { return json(core.restore(in, all)); }
+                // EN: only a copy of the chosen file | DE: nur eine Kopie der gewählten Datei | FR: seulement une copie du fichier choisi
+                finally { if (n.equals("notizen-import.zip")) f.delete(); }
             }
             return json(core.restore(q.stream(), all));
         }
+        if (p.equals("ics/look")) return json(Ics.look(core, Ics.decode(q.body(20000000))));
         JSONObject b = body(q);
         switch (p) {
+            case "ics/load": return json(Ics.load(core, b.getString("text"), b));
+            case "ics/message": return json(Ics.message(core, b.getString("text"), b.optString("stat"), b.has("mail") ? me(b) : new JSONObject()));
+            case "ics/invite": {
+                JSONArray g = b.optJSONArray("guests"); boolean none = g != null && Reminders.people(g).length() == 0;
+                return json(Ics.invite(core, b.getString("id"), g, none ? new JSONObject() : me(b), b.optBoolean("cancel")));
+            }
+            case "cal/edit": return json(new JSONObject().put("count", Ics.all(core, b.getString("cal"), b.getJSONObject("fields"))));
+            case "cal/remove": return json(new JSONObject().put("count", Ics.all(core, b.getString("cal"), null)));
             case "settings":
                 synchronized (core) {
                     if (b.has("uname")) core.state.put("uname", Core.cut(b.getString("uname").trim(), 40)).put("unameT", System.currentTimeMillis());
@@ -311,6 +369,8 @@ public class Api implements Http.Handler {
             case "remind/snooze": Reminders.snooze(core, b.getString("id"), b.optInt("minutes")); return json(state());
             case "remind/done": Reminders.done(core, b.getString("id")); return json(state());
             case "backup/now": return json(new JSONObject().put("file", core.backupNow(false).getPath()));
+            // EN: the picture was taken for a protected note and is stored there encrypted | DE: das Bild war für eine geschützte Notiz und liegt dort verschlüsselt | FR: l'image était pour une note protégée et y est chiffrée
+            case "image/drop": core.dropImage(b.getString("id")); return json(new JSONObject());
             case "token/new": {
                 String t = "nz_" + Core.rnd(20);
                 synchronized (core) {

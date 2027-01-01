@@ -58,7 +58,7 @@ async function layoutPages(notes, o, host) {
   const newCell = () => { if (!page || used >= page.cells) newPage(); cell = el('div.cell' + (auto ? '.flow' : '.full')); page.g.append(cell); used++; };
   const over = body => auto ? cell.scrollHeight > cell.clientHeight + 1 : body.scrollHeight > body.clientHeight + 1;
   const imgs = [...new Set(notes.flatMap(n => n.blocks.filter(b => b.img).map(b => b.img)))];
-  await Promise.all(imgs.map(i => { const x = new Image(); x.src = '/api/v1/images/' + i; return x.decode().catch(() => 0); }));
+  await Promise.all(imgs.map(i => { const x = new Image(); x.src = imgUrl(i); return x.decode().catch(() => 0); }));
   /** EN: fills a full card, returns what did not fit. DE: füllt ein Feld und gibt zurück, was nicht passte. FR: remplit une case et renvoie le reste. */
   const fill = async (body, rest) => {
     let lo = 0, hi = rest.length - 1; const show = l => { renderBlocks(body, l, tag); return !over(body); };
@@ -123,8 +123,9 @@ async function layoutPages(notes, o, host) {
  * FR: Dialogue avec aperçu, impression et PDF.
  */
 async function printDialog(ids) {
-  const notes = [];
-  for (const id of ids) { try { notes.push(await api('GET', 'notes/' + id)); } catch (e) { /* gone meanwhile | inzwischen weg | disparu entre-temps */ } }
+  const notes = []; let closed = 0;
+  for (const id of ids) { try { const n = await api('GET', 'notes/' + id); if (n.locked && !n.unlocked) closed++; else notes.push(n); } catch (e) { /* gone meanwhile | inzwischen weg | disparu entre-temps */ } }
+  if (closed) toast(tr('Geschützte Notizen werden nicht gedruckt. Bitte einzeln öffnen und drucken.')); if (!notes.length && closed) return;
   if (!notes.length) { toast(tr('Keine Notiz zum Drucken')); return; }
   const o = Object.assign({ per: '3x3', quer: false, color: true, date: true, pt: 11 }, S.settings.print2 || {});
   const pre = el('div.pre'), info = el('p.dim'); let run = 0;

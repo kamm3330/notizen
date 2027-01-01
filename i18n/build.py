@@ -19,7 +19,8 @@ for f in sorted(glob.glob('web/*.js')) + ['linux/app/main.js']:
     s = open(f, encoding='utf-8').read(); s = re.sub(r'^\s*(//|/?\*).*$', '', s, flags=re.M)
     for m in re.finditer(r"\btr\(((?:[^()']|'(?:[^'\\]|\\.)*'|\([^()]*\))*)\)", s):
         for x in re.findall(r"'((?:[^'\\]|\\.)*)'", m.group(1)):
-            if re.match(r'^[A-ZÄÖÜa-zäöü„{0-9]', x) and not re.match(r"^(data-tr|aria-label|NotFoundError|OverconstrainedError|padStart|0|day|, |auto|numeric)$", x): add(x)
+            if re.match(r'^[A-ZÄÖÜa-zäöü„{0-9]', x) and not re.match(r"^(data-tr|aria-label|NotFoundError|OverconstrainedError|padStart|0|day|, |auto|numeric|2-digit)$", x): add(x)
+add('In den Kalender')
 for x in re.findall(r"(?:REPEAT|LAYOUT) = \{(.*?)\};", open('web/termin.js', encoding='utf-8').read()): [add(y) for y in re.findall(r"'([A-ZÄÖÜ][^']+)'", x)]
 for f in glob.glob('core/de/notizen/*.java') + glob.glob('android/src/de/notizen/*.java'):
     for x in re.findall(r'\b(?:l|lang\(\))\.t\("([^"]+)"\)', open(f, encoding='utf-8').read()): add(x)
@@ -34,7 +35,7 @@ bad = [f'missing in keys.txt: {x}' for x in found if x not in keys]
 os.makedirs('web/lang', exist_ok=True)
 def xml(c, w):
     d = 'android/res/values' + ('-' + c if c else ''); os.makedirs(d, exist_ok=True); e = lambda t: t.replace('&', '&amp;').replace("'", "\\'")
-    open(d + '/strings.xml', 'w', encoding='utf-8').write(f'<resources><string name="app">{e(w("Notizen"))}</string><string name="neu">{e(w("Neue Notiz"))}</string></resources>\n')
+    open(d + '/strings.xml', 'w', encoding='utf-8').write(f'<resources><string name="app">{e(w("Notizen"))}</string><string name="neu">{e(w("Neue Notiz"))}</string><string name="ein">{e(w("In den Kalender"))}</string></resources>\n')
 xml('', lambda k: k); xml('de', lambda k: k)
 for c in L:
     p = f'i18n/{c}.txt'

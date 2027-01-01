@@ -394,3 +394,162 @@ Andere Browser müssen sich danach neu anmelden.
 Das Passwort wird hier nicht verwaltet
 Das bisherige Passwort stimmt nicht
 Das neue Passwort braucht mindestens 6 Zeichen
+Kalender
+Jemanden einladen
+Zugesagt
+Vielleicht
+Abgesagt
+Noch keine Antwort
+KW {0}
+Zurück
+Heute
+Woche
+Monat
+Jahr
+Ganztägig
+Keine Termine
+KW
+Kalenderdatei einlesen
+Kalender ausgeben
+Kalender verwalten
+Am selben Tag um 8 Uhr
+Am Vorabend um 18 Uhr
+Am Tag vorher um 9 Uhr
+Zwei Tage vorher um 18 Uhr
+Keine Erinnerung
+Kein Termin in der Datei
+Antwort auf Einladung
+Termin abgesagt
+{0} hat diesen Termin abgesagt:
+{0} Termine
+Bitte wählen
+Bitte zuerst wählen, wer du bist
+Im Kalender eingetragen
+Einladung von {0}
+Dieser Termin steht schon im Kalender und wird aktualisiert.
+Ich bin
+Antwort an {0} schicken
+Absagen
+Zusagen
+Eigene Termine
+„–“ übernimmt die Farben der Datei.
+Wie in der Datei
+Neu: {0}, geändert: {1}, schon da: {2}
+nicht lesbar: {0}
+In diesen Kalender
+Zum Beispiel „Müllabfuhr“ oder „Feiertage“. Leer lassen: zu den eigenen Terminen. Einträge mit Kalendernamen stehen nicht zwischen den Notizen.
+Einlesen
+Verschicken
+Zuerst die Datei herunterladen, dann an die E-Mail anhängen. Das Mailprogramm des Empfängers erkennt sie als Termin.
+E-Mail schreiben
+Alle Termine
+Welche Termine?
+Die Datei (.ics) lässt sich in jedem Kalenderprogramm einlesen.
+Senden
+{0} ändern
+Alle {0} Einträge dieses Kalenders werden auf allen Geräten gelöscht.
+Noch kein Kalender eingelesen.
+Nicht ändern
+Keine gültige E-Mail-Adresse: {0}
+Bitte zuerst einen Termin eintragen
+Nur wer eingeladen hat, kann weitere Gäste einladen
+Bitte auch deine eigene E-Mail-Adresse eingeben
+Abgesagt: {0}
+Einladung: {0}
+Eingeladen: {0}
+Im Haus (über die App)
+Im Haus einladen
+Andere (E-Mail, Messenger)
+E-Mail-Adressen der Gäste, eine je Zeile
+Aus den Kontakten
+Deine E-Mail-Adresse (für die Antworten)
+Die Einladung geht als Kalenderdatei über „Teilen“ an dein Mailprogramm. Kommt eine Antwort, deren Anhang mit Notizen öffnen, dann steht hier, wer zugesagt hat. Ohne Adressen wird nur der Termin verschickt, z. B. an einen Messenger.
+Allen absagen
+Kommst du?
+Schriftgröße der Notizliste
+Schriftgröße im Kalender
+So groß wird die Schrift
+Kleiner
+Größer
+Deine E-Mail-Adresse (für Einladungen)
+Alle {0} Tage
+Alle {0} Wochen
+Alle {0} Monate
+Alle {0} Jahre
+bis {0}
+Wiederholen bis (leer = immer)
+Das Ende liegt vor dem Beginn
+Dieser Termin liegt in der Vergangenheit und klingelt nicht
+Ende (Datum)
+Ende (Uhrzeit)
+Ort
+Nach einer Änderung die Einladung bitte noch einmal verschicken.
+Einladen
+In den Kalender
+Das ist keine Kalenderdatei
+Zu viele Einträge in der Datei
+Zu dieser Antwort gibt es hier keinen Termin mit diesem Gast
+Diese Nachricht gehört zu einem Termin von jemand anderem
+Es gibt schon eine neuere Fassung dieses Termins
+Dieser Termin steht nicht in deinem Kalender
+Keine Einladung
+Bitte eine gültige E-Mail-Adresse eingeben
+Ein Teil dieser Notiz wurde auf einem anderen Gerät mit einem anderen Passwort geschützt.
+Anderes Passwort eingeben
+Die Notiz wurde gesperrt
+Nicht gespeichert
+Die Notiz ist gesperrt, die letzten Änderungen sind noch nicht gespeichert.
+Änderungen verwerfen
+Zurück zur Notiz
+Auch alle, mit denen die Notiz geteilt ist, brauchen das Passwort.
+Mit Passwort schützen
+Passwortschutz entfernen
+Geschützte Notizen werden nicht gedruckt. Bitte einzeln öffnen und drucken.
+Geschützte Notiz
+Die beiden Passwörter sind verschieden.
+Passwort wiederholen
+Passwort anzeigen
+Diese Notiz ist mit einem Passwort geschützt.
+Öffnen
+Die Notiz wurde inzwischen gesperrt. Zum Speichern bitte das Passwort eingeben.
+In der Übersicht steht dann nur noch die Überschrift. Text und Bilder werden verschlüsselt, auf allen Geräten.
+Diese Notiz hat noch keine Überschrift, in der Übersicht steht dann „Geschützte Notiz“.
+Wichtig: Ohne das Passwort kann niemand die Notiz wieder öffnen. Es lässt sich nicht zurücksetzen.
+Schützen
+Die Notiz ist jetzt geschützt
+Passwortschutz entfernen?
+Text und Bilder sind dann wieder ohne Passwort lesbar, auf allen Geräten.
+Schutz entfernen
+Passwortschutz entfernt
+Anderes Passwort
+Diese Notiz ist mit einem Passwort geschützt
+Diese Notiz hat kein Passwort
+Nur der Besitzer kann das Passwort ändern
+Das Passwort braucht mindestens 4 Zeichen
+Ein Teil dieser Notiz hat ein anderes Passwort. Bitte zuerst damit öffnen.
+Ein Bild dieser Notiz ist noch nicht da. Bitte später noch einmal versuchen.
+Mit Server verbinden
+Wie möchtest du Notizen nutzen?
+Abgleich wieder einschalten
+Nur auf diesem Gerät
+Ohne Server. Alle Notizen bleiben hier, es wird nichts abgeglichen. Später jederzeit änderbar.
+Notizen läuft jetzt nur auf diesem Gerät
+Anderes Gerät oder Adresse eingeben
+Für ein zweites Handy oder wenn der Server nicht gefunden wird
+Mit „{0}“ verbinden
+Server gefunden: {0}
+schon gekoppelt
+Suche den Notizen-Server im WLAN …
+Kein Server gefunden. Läuft der Docker-Container, und ist dieses Gerät im gleichen WLAN? Die Suche läuft weiter.
+Dein Name steht später bei geteilten Notizen dabei. Beim Koppeln mit dem Server kommt der Name von dort.
+Am PC im Browser öffnen und anmelden:
+Dort „Benutzer & Geräte“ wählen, dann „Gerät koppeln“.
+Den angezeigten Code hier eingeben.
+Notizen, die schon auf diesem Gerät sind, kommen dabei auf den Server.
+Mit Server oder anderen Geräten
+Der Abgleich ruht. Die Kopplung bleibt erhalten und geht weiter, sobald du ihn wieder einschaltest.
+Alle Notizen bleiben hier. Denk ab und zu an eine Sicherung (im Menü links).
+Diese Sicherungen liegen in der App. Geht das Gerät verloren oder wird die App gelöscht, sind sie weg. Speichere deshalb ab und zu eine Datei an einem anderen Ort.
+Als Datei speichern
+Datei
+Der Abgleich ist dort ausgeschaltet

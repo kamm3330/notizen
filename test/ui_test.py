@@ -15,7 +15,7 @@ try:
     s = Seite(pc, 1360, 860); h = Seite(hd, 400, 820, True, True)
     s.wait("document.querySelector('.dlg input')"); s.shot(out + '/01_willkommen.png')
     s.type('Peter'); s.text('Los geht'); s.wait("S.uname === 'Peter' && !dialogs.length")
-    h.wait("document.querySelector('.dlg input')"); h.type('Handyname'); h.text('Los geht'); h.wait('!dialogs.length')
+    h.wait("document.querySelector('.dlg input')"); h.type('Handyname'); h.text('Los geht'); allein(h)
     if teil == 'a':
      # Neue Notiz mit Tastatur
      s.click('#fab'); s.wait('E.open'); s.click('#title'); s.type('Einkauf am Samstag'); s.enter(); s.type('Für das Wochenende:'); s.enter()
@@ -47,7 +47,7 @@ try:
      # Koppeln ueber die Oberflaeche: Benutzer Anna am PC anlegen, Handy gehoert Anna
      s.text('Benutzer & Geräte'); s.text('Benutzer anlegen'); s.type('Anna'); s.text('Anlegen'); s.wait("S.contacts.length === 1"); time.sleep(.3); s.shot(out + '/04_verwaltung.png')
      s.js("[...document.querySelectorAll('.ublock')][1].querySelector('.act button').click()"); s.wait("document.querySelector('.code')"); s.shot(out + '/05_code.png'); code = s.js("document.querySelector('.code').textContent")
-     h.shot(out + '/06_handy_leer.png'); h.click('#menu'); time.sleep(.3); h.shot(out + '/07_handy_menue.png'); h.text('Geräte koppeln'); h.text('Code eingeben')
+     h.shot(out + '/06_handy_leer.png'); h.click('#menu'); time.sleep(.3); h.shot(out + '/07_handy_menue.png'); h.text('Mit Server verbinden'); h.text('Anderes Gerät oder Adresse')
      h.wait("[...document.querySelectorAll('.dlg .menu button')].some(b => b.textContent.startsWith('Linux-PCa'))", 15); h.text('Linux-PCa'); h.wait("document.querySelector('.dlg form input')"); h.type(code); h.shot(out + '/08_handy_code.png'); h.text('Koppeln')
      h.wait("S.uname === 'Anna' && S.peers.length === 1", 20); s.wait("S.peers.length === 1 && !document.querySelector('.code')"); t('gekoppelt', True)
      h.js('while (dialogs.length) dialogs[0].close()'); s.js('while (dialogs.length) dialogs[0].close()')

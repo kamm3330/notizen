@@ -20,7 +20,7 @@ import org.json.*;
 public class MainActivity extends Activity {
     private WebView web;
     private String origin;
-    private volatile String shared, note;
+    private volatile String shared, note, save;
     private boolean dark;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -91,9 +91,10 @@ public class MainActivity extends Activity {
      */
     private void take(Intent i) {
         String a = i == null ? null : i.getAction();
-        if (!Intent.ACTION_SEND.equals(a) && !Intent.ACTION_SEND_MULTIPLE.equals(a) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        boolean view = Intent.ACTION_VIEW.equals(a) && i.getData() != null;
+        if (!view && !Intent.ACTION_SEND.equals(a) && !Intent.ACTION_SEND_MULTIPLE.equals(a) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         List<Uri> us = new ArrayList<>();
-        if (a.equals(Intent.ACTION_SEND)) { Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null) us.add(u); }
+        if (view) us.add(i.getData()); else if (a.equals(Intent.ACTION_SEND)) { Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null) us.add(u); }
         else { List<Uri> l = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM); if (l != null) us.addAll(l); }
         CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT), h = i.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
         String type = i.getType();
@@ -107,6 +108,7 @@ public class MainActivity extends Activity {
                     String mt = getContentResolver().getType(u);
                     if (mt == null) mt = String.valueOf(type);
                     try {
+                        if (view || mt.matches("text/(x-v|v)?calendar|application/ics") || String.valueOf(u.getLastPathSegment()).toLowerCase(Locale.ROOT).endsWith(".ics")) { calendar(u); return; }
                         if (mt.startsWith("text/")) { try (InputStream in = input(u)) { byte[] d = Core.readAll(in); text += (text.isEmpty() ? "" : "\n") + new String(d, 0, Math.min(d.length, 500000), "UTF-8"); } }
                         else im.put(image(u));
                     } catch (Exception e) { android.util.Log.w("Notizen", "geteilt", e); j.put("error", "Ein Teil konnte nicht gelesen werden"); }
@@ -115,6 +117,21 @@ public class MainActivity extends Activity {
                 ui.post(() -> web.evaluateJavascript("typeof S !== 'undefined' && S.uname && androidShared()", null));
             } catch (JSONException e) { throw new RuntimeException(e); }
         }).start();
+    }
+
+    /**
+     * EN: Passes a calendar file to the interface, which asks what to do with it.
+     * DE: Gibt eine Kalenderdatei an die Oberfläche, die dann fragt, was damit geschehen soll.
+     * FR: Transmet un fichier d'agenda à l'interface, qui demande quoi en faire.
+     */
+    private void calendar(Uri u) throws Exception {
+        byte[] d;
+        try (InputStream in = input(u)) { d = Core.readAll(in); }
+        String name = "";
+        try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0); }
+        catch (RuntimeException e) { /* without name | ohne Namen | sans nom */ }
+        shared = new JSONObject().put("ics", Ics.decode(d)).put("name", name).toString();
+        ui.post(() -> web.evaluateJavascript("typeof S !== 'undefined' && S.uname && androidShared()", null));
     }
 
     /**
@@ -166,11 +183,44 @@ public class MainActivity extends Activity {
         try { startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())); }
         catch (ActivityNotFoundException e) { android.util.Log.w("Notizen", "Einstellungen", e); }
     }
+    /**
+     * EN: TV boxes without a save dialog: pass the backup to another app.
+     * DE: TV-Boxen ohne Speichern-Dialog: die Sicherung an eine andere App geben.
+     * FR: Boîtiers TV sans dialogue d'enregistrement : passer la sauvegarde à une autre application.
+     */
+    private void shareBackup(String name) {
+        try {
+            File f = Bilder.ics(this, name);
+            try (OutputStream o = new BufferedOutputStream(new FileOutputStream(f))) { App.core.backup(o); }
+            Uri u = Bilder.uri(f.getName());
+            Intent i = new Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri("Sicherung", u));
+            ui.post(() -> { try { startActivity(Intent.createChooser(i, null)); } catch (ActivityNotFoundException e) { say("Keine passende App gefunden"); } });
+        } catch (Exception e) { android.util.Log.w("Notizen", "Sicherung", e); say("Speichern fehlgeschlagen"); }
+    }
+    private void say(String german) { ui.post(() -> web.evaluateJavascript("toast(tr(" + JSONObject.quote(german) + "))", null)); }
+    private void choose(Intent i, int req) { ui.post(() -> { try { startActivityForResult(i, req); } catch (ActivityNotFoundException e) { say("Keine passende App gefunden"); } }); }
     private void redraw() { web.evaluateJavascript("typeof S !== 'undefined' && S.uname && drawList()", null); }
     @Override protected void onResume() { super.onResume(); redraw(); }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
-        if (req != 7 && req != 8 || res != RESULT_OK) return;
+        if (res != RESULT_OK) return;
+        if (req == 9 && data != null && data.getData() != null) new Thread(() -> { try { calendar(data.getData()); } catch (Exception e) { android.util.Log.w("Notizen", "Kalender", e); say("Ein Teil konnte nicht gelesen werden"); } }).start();
+        if (req == 10 && data != null && data.getData() != null && save != null) {
+            String t = save; save = null;
+            new Thread(() -> { try (OutputStream o = getContentResolver().openOutputStream(data.getData(), "wt")) { o.write(t.getBytes("UTF-8")); o.flush(); say("Gespeichert"); } catch (Exception e) { android.util.Log.w("Notizen", "Kalender", e); say("Speichern fehlgeschlagen"); } }).start();
+        }
+        if (req == 12 && data != null && data.getData() != null) new Thread(() -> {
+            try (OutputStream o = new BufferedOutputStream(getContentResolver().openOutputStream(data.getData(), "wt"))) { App.core.backup(o); o.flush(); say("Gespeichert"); } catch (Exception e) { android.util.Log.w("Notizen", "Sicherung", e); say("Speichern fehlgeschlagen"); }
+        }).start();
+        if (req == 13 && data != null && data.getData() != null) new Thread(() -> {
+            File d = App.core.backupDir(); d.mkdirs();
+            try (InputStream in = input(data.getData()); OutputStream o = new FileOutputStream(new File(d, "notizen-import.zip"))) { Core.copy(in, o); ui.post(() -> web.evaluateJavascript("window.androidBackup && androidBackup()", null)); } catch (Exception e) { android.util.Log.w("Notizen", "Sicherung", e); say("Ein Teil konnte nicht gelesen werden"); }
+        }).start();
+        if (req == 11 && data != null && data.getData() != null) try (android.database.Cursor c = getContentResolver().query(data.getData(), new String[]{android.provider.ContactsContract.CommonDataKinds.Email.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Email.ADDRESS}, null, null, null)) {
+            if (c != null && c.moveToFirst()) web.evaluateJavascript("androidMail(" + JSONObject.quote(String.valueOf(c.getString(0))) + "," + JSONObject.quote(String.valueOf(c.getString(1))) + ")", null);
+        } catch (RuntimeException e) { android.util.Log.w("Notizen", "Kontakt", e); }
+        if (req != 7 && req != 8) return;
         List<Uri> us = new ArrayList<>();
         // EN: some camera apps additionally return only a small preview
         // DE: manche Kamera-Apps liefern zusätzlich nur ein kleines Vorschaubild
@@ -235,6 +285,42 @@ public class MainActivity extends Activity {
                 if (us.size() == 1) i.putExtra(Intent.EXTRA_STREAM, us.get(0)); else if (us.size() > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, us);
                 if (cd != null) { i.setClipData(cd); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); }
                 startActivity(Intent.createChooser(i, null));
+            });
+        }
+        // EN: Calendar files: choose, save, send. Picking an address needs no permission for the contacts.
+        // DE: Kalenderdateien: wählen, speichern, verschicken. Eine Adresse auszuwählen braucht kein Recht auf die Kontakte.
+        // FR: Fichiers d'agenda : choisir, enregistrer, envoyer. Choisir une adresse n'exige aucun droit sur les contacts.
+        @JavascriptInterface public void pickIcs() { choose(new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), 9); }
+        // EN: backup as a file outside the app, and back
+        // DE: Sicherung als Datei außerhalb der App, und zurück
+        // FR: sauvegarde en fichier hors de l'application, et retour
+        @JavascriptInterface public void saveBackup() {
+            String name = "notizen-" + new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()) + ".zip";
+            ui.post(() -> {
+                try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, name), 12); }
+                catch (ActivityNotFoundException e) { new Thread(() -> shareBackup(name)).start(); }
+            });
+        }
+        @JavascriptInterface public void pickBackup() { choose(new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), 13); }
+        @JavascriptInterface public void solo(boolean on) { App.solo(on); }
+        @JavascriptInterface public void pickMail() { choose(new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Email.CONTENT_URI), 11); }
+        @JavascriptInterface public void saveIcs(String text, String name) {
+            save = text;
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/calendar").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, name);
+            // EN: some TV boxes have no save dialog, then the share menu helps | DE: manche TV-Boxen haben keinen Speichern-Dialog, dann hilft das Teilen-Menü | FR: certains boîtiers TV n'ont pas de dialogue d'enregistrement, le menu de partage aide alors
+            if (i.resolveActivity(getPackageManager()) == null) sendIcs(text, name, "", name, ""); else choose(i, 10);
+        }
+        @JavascriptInterface public void sendIcs(String text, String name, String mails, String subject, String body) {
+            ui.post(() -> {
+                try {
+                    File f = Bilder.ics(MainActivity.this, name);
+                    Core.write(f, text.getBytes("UTF-8"));
+                    Uri u = Bilder.uri(f.getName());
+                    Intent i = new Intent(Intent.ACTION_SEND).setType("text/calendar").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    if (!mails.isEmpty()) i.putExtra(Intent.EXTRA_EMAIL, mails.split(","));
+                    i.setClipData(ClipData.newRawUri("Termin", u));
+                    startActivity(Intent.createChooser(i, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[]{getComponentName()}));
+                } catch (IOException | ActivityNotFoundException e) { say("Keine passende App gefunden"); }
             });
         }
         @JavascriptInterface public String note() { String s = note; note = null; return s == null ? "" : s; }

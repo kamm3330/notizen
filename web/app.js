@@ -19,10 +19,10 @@ const S = { uid: '', contacts: [], peers: [], settings: {}, labels: [], view: 'n
  * FR: Requête au noyau ; les erreurs arrivent traduites.
  */
 async function api(method, path, body, raw) {
-  const r = await fetch(path.startsWith('/') ? path : '/api/v1/' + path, { method, headers: { 'X-Notizen': '1' }, body: raw ? body : body === undefined ? undefined : JSON.stringify(body) });
+  const r = await fetch(path.startsWith('/') ? path : '/api/v1/' + path, { method, headers: E.lock ? { 'X-Notizen': '1', 'X-Lock': E.lock } : { 'X-Notizen': '1' }, body: raw ? body : body === undefined ? undefined : JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && !path.startsWith('/ui/pair')) { location.reload(); }
-  if (!r.ok) throw new Error(j.error ? trError(j.error) : tr('Fehler') + ' ' + r.status);
+  if (!r.ok) throw Object.assign(new Error(j.error ? trError(j.error) : tr('Fehler') + ' ' + r.status), { status: r.status });
   return j;
 }
 const ui = (path, body) => api('POST', '/ui/' + path, body || {});
@@ -93,6 +93,7 @@ async function loadState() {
 function applySettings() {
   const t = S.settings.theme || 'auto', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark); document.documentElement.style.setProperty('--fs', S.settings.fs || 1);
+  document.documentElement.style.setProperty('--fl', S.settings.fsList || 1); document.documentElement.style.setProperty('--fc', S.settings.fsCal || 1);
   if (window.Android) Android.bars(dark);
 }
 async function saveSettings(s) { Object.assign(S.settings, s); applySettings(); try { await ui('settings', { settings: s }); } catch (e) { fail(e); } }
@@ -103,13 +104,14 @@ async function saveSettings(s) { Object.assign(S.settings, s); applySettings(); 
  * FR: Dessine le menu de gauche.
  */
 function drawSide() {
-  const go = (v, l) => () => { S.view = v; S.label = l || ''; $('app').classList.remove('nav'); clearSel(); drawSide(); refresh(); };
+  const go = (v, l) => () => { if (v === 'cal' && S.view !== v) Cal.at = new Date(); S.view = v; if (v === 'cal') $('q').value = ''; S.label = l || ''; $('app').classList.remove('nav'); clearSel(); drawSide(); refresh(); };
   const b = (ic, t, v, l) => el('button' + (S.view === v && S.label === (l || '') ? '.on' : ''), { onclick: go(v, l) }, icon(ic), t);
   $('side').textContent = '';
-  $('side').append(el('h1', {}, el('img', { src: 'icon.svg', alt: '' }), tr('Notizen')), b('note', tr('Alle Notizen'), 'notes'), b('bell', tr('Termine'), 'due'));
+  $('side').append(el('h1', {}, el('img', { src: 'icon.svg', alt: '' }), tr('Notizen')), b('note', tr('Alle Notizen'), 'notes'), b('cal', tr('Kalender'), 'cal'), b('bell', tr('Termine'), 'due'));
   if (S.labels.length) $('side').append(el('h2', {}, tr('Labels')), ...S.labels.map(l => b('tag', l, 'notes', l)));
   $('side').append(el('h2', {}, tr('Ablage')), b('archive', tr('Archiv'), 'archive'), b('trash', tr('Papierkorb'), 'trash'), el('span.grow'));
   if (S.env.linux) $('side').append(el('button', { onclick: () => { $('app').classList.remove('nav'); adminDialog(); } }, icon('people'), tr('Benutzer & Geräte')), el('button', { onclick: () => { $('app').classList.remove('nav'); backupDialog(); } }, icon('save'), tr('Sicherung')));
+  else if (solo() || modeOpen()) $('side').append(solo() && el('button', { onclick: () => { $('app').classList.remove('nav'); backupDialog(); } }, icon('save'), tr('Sicherung')) || '', el('button', { onclick: () => { $('app').classList.remove('nav'); modeDialog(); } }, icon('sync'), tr('Mit Server verbinden')));
   else $('side').append(el('button', { onclick: () => { $('app').classList.remove('nav'); adminDialog(); } }, icon('phone'), tr('Geräte koppeln')));
   $('side').append(el('button', { onclick: () => { $('app').classList.remove('nav'); settingsDialog(); } }, icon('gear'), tr('Einstellungen')));
   if (window.Desktop) $('side').append(el('button', { onclick: async () => { await save(); Desktop.quit(); } }, icon('quit'), tr('Beenden')));
@@ -123,7 +125,7 @@ function drawSide() {
  */
 const versionText = () => { const d = new Date(S.date + 'T12:00').toLocaleDateString(LANG.code, { day: '2-digit', month: '2-digit', year: 'numeric' }); return tr('Version {0} vom {1}', S.version, d); };
 function drawSync() {
-  const b = $('syncbtn'), on = S.peers.filter(p => p.online).length;
+  const b = $('syncbtn'), on = S.peers.filter(p => p.online).length; b.hidden = solo(); if (window.Android) Android.solo(solo());
   b.className = 'ic ' + (on ? 'ok' : 'off'); b.title = !S.peers.length ? tr('Noch kein Gerät gekoppelt') : !S.wlan ? tr('Nicht im WLAN') : on ? tr('Verbunden: {0} von {1}', on, S.peers.length) : tr('Kein Gerät erreichbar'); b.setAttribute('aria-label', tr('Abgleich') + ': ' + b.title);
 }
 /**
@@ -143,8 +145,10 @@ let listRun = 0;
  */
 async function refresh() {
   const my = ++listRun, q = $('q').value.trim();
-  const r = await api('GET', `notes?view=${q && S.view === 'notes' && !S.label ? 'all' : S.view}&q=${encodeURIComponent(q)}&label=${encodeURIComponent(S.label)}`);
+  const r = await api('GET', `notes?view=${q && S.view === 'notes' && !S.label ? 'all' : S.view === 'cal' ? 'due' : S.view}&q=${encodeURIComponent(q)}&label=${encodeURIComponent(S.label)}`);
   if (my !== listRun) return;
+  // EN: past entries of imported calendars only show in the calendar | DE: Vergangenes aus eingelesenen Kalendern zeigt nur der Kalender | FR: le passé des agendas importés n'apparaît que dans l'agenda
+  if (S.view === 'due' && !q) r.notes = r.notes.filter(n => !n.cal || (n.end ? n.next + n.end - n.due : +addD(n.next, 1)) > +day0(Date.now()));
   S.list = r.notes; S.names = S.names || {}; for (const n of r.notes) { S.names[n.by] = n.byName; S.names[n.owner] = n.ownerName; }
   drawList();
 }
@@ -163,8 +167,10 @@ function drawList() {
   // EN: without this right Android swallows every reminder
   // DE: ohne dieses Recht verschluckt Android jede Erinnerung
   // FR: sans ce droit, Android supprime tous les rappels
-  else if (window.Android && (S.view === 'due' || S.list.some(n => n.due && !n.dueDone)) && !Android.canNotify()) hint.append(tr('Benachrichtigungen sind ausgeschaltet, Termine können nicht erinnern.'), el('button.btn.main', { onclick: () => Android.askNotify() }, tr('Einschalten')));
-  else if (!S.peers.length && S.view === 'notes' && !S.settings.nohint) hint.append(S.env.linux ? tr('Noch kein Handy gekoppelt.') : tr('Noch nicht mit dem PC oder einem anderen Handy gekoppelt.'), el('span', {}, el('button.btn.main', { onclick: () => adminDialog() }, tr('Koppeln'))), ib('x', tr('Hinweis ausblenden'), () => { saveSettings({ nohint: true }); drawList(); }));
+  else if (window.Android && (S.view === 'due' || S.view === 'cal' || S.list.some(n => n.due && !n.dueDone && !n.silent)) && !Android.canNotify()) hint.append(tr('Benachrichtigungen sind ausgeschaltet, Termine können nicht erinnern.'), el('button.btn.main', { onclick: () => Android.askNotify() }, tr('Einschalten')));
+  else if (!S.peers.length && S.view === 'notes' && !S.settings.nohint && !solo()) hint.append(S.env.linux ? tr('Noch kein Handy gekoppelt.') : tr('Noch nicht mit dem PC oder einem anderen Handy gekoppelt.'), el('span', {}, el('button.btn.main', { onclick: () => modeOpen() ? modeDialog() : adminDialog() }, tr('Koppeln'))), ib('x', tr('Hinweis ausblenden'), () => { saveSettings({ nohint: true }); drawList(); }));
+  const cal = S.view === 'cal' && !$('q').value.trim(); $('app').classList.toggle('calview', S.view === 'cal'); L.className = cal ? 'cal' : ''; $('viewbtn').hidden = cal; $('printbtn').hidden = !S.env.linux || cal;
+  if (cal) return drawCal();
   L.textContent = '';
   if (!S.list.length) { L.append(el('div.empty', {}, icon($('q').value ? 'search' : S.view === 'trash' ? 'trash' : S.view === 'due' ? 'bell' : 'note'), $('q').value ? tr('Nichts gefunden') : S.view === 'trash' ? tr('Der Papierkorb ist leer') : S.view === 'due' ? tr('Noch keine Termine') : S.view === 'archive' ? tr('Das Archiv ist leer') : tr('Noch keine Notizen'), S.view === 'due' && !$('q').value ? el('div', {}, el('button.btn.main', { style: 'margin-top: 14px', onclick: plus }, icon('plus'), tr('Neuer Termin'))) : null)); return; }
   const pins = S.view === 'notes' ? S.list.filter(n => n.pinned) : [], rest = S.list.filter(n => !pins.includes(n));
@@ -198,8 +204,8 @@ const firstLine = n => pretty(n.text).split('\n').filter(z => z !== '[Bild]').ma
  * FR: Une ligne du tableau.
  */
 function row(n, mode, who) {
-  const li = firstLine(n), title = n.title || li[0] || tr('Leere Notiz'), text = (n.title ? li : li.slice(1)).join('  ·  ');
-  const marks = [dueChip(n), n.pinned && S.view !== 'notes' && icon('pin'), n.shared.length || n.owner !== S.uid ? icon('people') : null, n.image && icon('image'), n.conflict && el('span.warn', {}, tr('2 Versionen'))];
+  const li = firstLine(n), title = nameOf(n) || tr('Leere Notiz'), text = (n.title ? li : li.slice(1)).join('  ·  ');
+  const marks = [n.locked && icon('lock'), dueChip(n), n.pinned && S.view !== 'notes' && icon('pin'), n.shared.length || n.owner !== S.uid ? icon('people') : null, n.image && icon('image'), n.conflict && el('span.warn', {}, tr('2 Versionen'))];
   const b = el('button.note.row' + (mode === 1 ? '.one' : '') + (who ? '' : '.solo') + skin(n), { type: 'button' },
     el('div.tx', {}, el('div.ti', {}, mode === 1 ? el('span', {}, el('b', {}, title), text ? ' – ' + text : '') : el('span', {}, title), marks), mode === 2 && el('div.tt', {}, text || '\u00a0')),
     el('div.da', { title: fmtFull(n.modified) }, fmtShort(n.modified)), who && el('div.by', { title: n.byName + ' (' + n.device + ')' }, n.byName));
@@ -211,8 +217,8 @@ function row(n, mode, who) {
  * FR: Une carte.
  */
 function card(n, who) {
-  const b = el('button.note.card' + skin(n), { type: 'button' }, n.image && el('img', { src: '/api/v1/images/' + n.image, alt: '', loading: 'lazy' }), n.title && el('div.ti', {}, n.title), n.conflict && el('span.warn', {}, tr('2 Versionen')), dueChip(n),
-    el('div.tt', {}, pretty(n.text).split('\n').filter(z => z !== '[Bild]').join('\n')), el('div.fo', {}, fmtShort(n.modified) + (who ? ' · ' + n.byName : '')));
+  const b = el('button.note.card' + skin(n), { type: 'button' }, n.image && el('img', { src: '/api/v1/images/' + n.image, alt: '', loading: 'lazy' }), (n.title || n.locked) && el('div.ti', {}, n.locked && icon('lock'), nameOf(n)), n.conflict && el('span.warn', {}, tr('2 Versionen')), dueChip(n),
+    !n.locked && el('div.tt', {}, pretty(n.text).split('\n').filter(z => z !== '[Bild]').join('\n')), el('div.fo', {}, fmtShort(n.modified) + (who ? ' · ' + n.byName : '')));
   b.dataset.id = n.id; return wire(b, n);
 }
 
@@ -254,7 +260,7 @@ async function labelDialog(ids) {
 }
 
 // ---------- EN: Editing a note | DE: Notiz bearbeiten | FR: Modifier une note
-const E = { id: null, note: null, ed: null, dirty: false, saving: null };
+const E = { id: null, note: null, ed: null, dirty: false, saving: null, lock: '', seen: 0 };
 const blank = () => ({ title: '', blocks: [], color: S.settings.defColor || '', bg: S.settings.defBg || '', size: S.settings.defSize || '', font: '', labels: S.label ? [S.label] : [], shared: [], owner: S.uid, pinned: false, archived: false, base: null });
 /**
  * EN: Opens a note, or a new one if id is null.
@@ -263,9 +269,10 @@ const blank = () => ({ title: '', blocks: [], color: S.settings.defColor || '', 
  */
 async function openNote(id, focus) {
   if (E.open && E.id === id && id) return;
-  await closeEditor(true);
+  await closeEditor(true); if (E.open) return;
   let n; try { n = id ? await api('GET', 'notes/' + id) : blank(); } catch (e) { fail(e); refresh(); return; }
-  Object.assign(E, { id, note: n, dirty: false, open: true, touched: false, isNew: !id });
+  if (n.locked) { n = await openLocked(id, n.title); if (!n || E.open) return; }
+  Object.assign(E, { id, note: n, dirty: false, open: true, touched: false, isNew: !id, lock: n.lock || '', seen: Date.now() });
   drawEditor(); $('app').classList.add('editing'); document.querySelectorAll('.note.open').forEach(x => x.classList.remove('open'));
   if (id) { const r = document.querySelector(`.note[data-id="${id}"]`); if (r) r.classList.add('open'); }
   if (focus) E.ed.focusEnd();
@@ -335,6 +342,7 @@ function editInfo() { const n = E.note, i = $('edinfo'); if (!i) return; i.textC
  */
 function drawConf() {
   const c = $('conf'), vs = []; if (!c) return; c.textContent = ''; c.className = '';
+  if (E.note.otherPassword) { c.className = 'conf'; c.append(tr('Ein Teil dieser Notiz wurde auf einem anderen Gerät mit einem anderen Passwort geschützt.'), el('div', {}, el('button.btn.main', { onclick: openOther }, tr('Anderes Passwort eingeben')))); return; }
   for (const b of E.ed.get()) if (b.v && !vs.some(v => vKey(v) === vKey(b.v))) vs.push(b.v);
   if (!vs.length) return; c.className = 'conf';
   const res = keep => { const l = E.ed.get().filter(b => !b.v || !keep || vKey(b.v) === keep).map(b => { delete b.v; return b; }); E.ed.undoS.push(E.ed.last); E.ed.load(l, true); mark(); save(); drawConf(); };
@@ -367,7 +375,8 @@ async function save() {
     if (!E.id && !t && !blocks.length) return;
     const sent = JSON.stringify(blocks);
     try {
-      const r = E.id ? await api('PATCH', 'notes/' + E.id, { title: t, blocks, base: n.base }) : await api('POST', 'notes', { title: t, blocks, color: n.color, bg: n.bg, size: n.size, font: n.font, labels: n.labels, pinned: n.pinned });
+      const put = () => api('PATCH', 'notes/' + E.id, { title: t, blocks, base: n.base });
+      const r = E.id ? await put().catch(async e => { if (e.status !== 423) throw e; if (E.note === n && await reopen(n)) return put(); e.asked = true; throw e; }) : await api('POST', 'notes', { title: t, blocks, color: n.color, bg: n.bg, size: n.size, font: n.font, labels: n.labels, pinned: n.pinned });
       if (E.note !== n) return;
       if (r.gone) { toast(tr('Diese Notiz ist nicht mehr für dich freigegeben')); closeEditor(true); return; }
       E.id = r.id; Object.assign(n, r, { title: r.title });
@@ -376,7 +385,7 @@ async function save() {
       // FR: le noyau a fusionné
       if (JSON.stringify(r.blocks.map(norm)) !== JSON.stringify(JSON.parse(sent).map(norm)) || r.title !== t) takeOver(r);
       editInfo();
-    } catch (e) { E.dirty = true; fail(e); clearTimeout(saveT); saveT = setTimeout(save, 5000); }
+    } catch (e) { if (E.note !== n) return; E.dirty = true; fail(e); clearTimeout(saveT); if (!e.asked) saveT = setTimeout(save, 5000); }
   };
   E.saving = run(); await E.saving; E.saving = null;
 }
@@ -393,9 +402,10 @@ function takeOver(r) { if (!E.dirty) { const y = document.querySelector('.scroll
  * FR: La note ouverte a été modifiée sur un autre appareil.
  */
 async function remote() {
-  if (!E.open || !E.id || E.dirty || E.saving) return;
-  const n = E.note; let r; try { r = await api('GET', 'notes/' + E.id); } catch (e) { if (E.note === n && !E.dirty) { toast(tr('Diese Notiz wurde gelöscht oder die Freigabe beendet')); closeEditor(true); } return; }
-  if (E.note !== n || E.dirty || E.saving) return;
+  if (!E.open || !E.id || E.dirty || E.saving || E.busy) return;
+  const n = E.note, key = E.lock; let r; try { r = await api('GET', 'notes/' + E.id); } catch (e) { if (E.note === n && !E.dirty) { toast(tr('Diese Notiz wurde gelöscht oder die Freigabe beendet')); closeEditor(true); } return; }
+  if (E.note !== n || E.dirty || E.saving || E.busy || E.lock !== key) return;
+  if (r.locked && !r.unlocked) { await closeEditor(true); toast(tr('Die Notiz wurde gesperrt')); return; }
   const text = JSON.stringify(r.base) !== JSON.stringify(n.base), wasTrash = n.trashed; Object.assign(n, r);
   if (r.trashed !== wasTrash) { drawEditor(); return; }
   if (text) { takeOver(r); if (r.by !== S.uid || r.device !== S.name) toast(tr('Geändert von {0}', r.by === S.uid ? r.device : r.byName)); }
@@ -409,11 +419,13 @@ async function remote() {
 async function closeEditor(silent) {
   if (!E.open) return;
   if (document.activeElement && $('editpane').contains(document.activeElement)) document.activeElement.blur();
-  await save();
-  const n = E.note, id = E.id, touched = E.touched;
+  await save(); if (!E.open) return;
+  if (E.dirty && E.note.locked && !await ask(tr('Nicht gespeichert'), tr('Die Notiz ist gesperrt, die letzten Änderungen sind noch nicht gespeichert.'), tr('Änderungen verwerfen'), tr('Zurück zur Notiz'), true)) return;
+  const n = E.note, id = E.id, touched = E.touched, lock = E.lock;
   if (id && !n.trashed && touched && !$('title').value.trim() && !E.ed.get().length && n.owner === S.uid) { await api('DELETE', 'notes/' + id + '?forever=1').catch(() => 0); }
-  else if (!silent && id && touched && S.contacts.length && !n.shared.length && n.owner === S.uid && !n.noask && !n.trashed) askShare(id);
-  Object.assign(E, { open: false, id: null, note: null, ed: null, dirty: false });
+  else if (!silent && id && touched && S.contacts.length && !n.shared.length && n.owner === S.uid && !n.noask && !n.trashed && !n.locked) askShare(id);
+  if (lock) api('POST', 'notes/' + id + '/close').catch(() => 0);
+  Object.assign(E, { open: false, id: null, note: null, ed: null, dirty: false, lock: '' });
   $('app').classList.remove('editing'); noEditor(); if (window.Android) Android.tint('');
   refresh();
 }
@@ -442,7 +454,7 @@ async function shareDialog() {
   await save(); const n = E.note; if (!E.id) { toast(tr('Die Notiz ist noch leer')); return; }
   if (n.owner !== S.uid) { const c = dialog(tr('Geteilte Notiz'), el('div', {}, el('p', {}, tr('Diese Notiz gehört {0}. Nur {0} kann sie mit weiteren Personen teilen.', n.ownerName)), el('div.act', {}, el('button.btn.del', { onclick: async () => { c(); await api('PATCH', 'notes/' + E.id, { trashed: true }).catch(fail); E.dirty = false; closeEditor(true); } }, tr('Aus meiner Liste entfernen'))))); return; }
   const pick = new Set(n.shared), id = E.id;
-  const c = dialog(tr('Teilen mit'), el('div', {}, contactChecks(pick), el('p.dim', {}, tr('Wer hier abgewählt wird, verliert die Notiz auf seinem Gerät.')), el('div.act', {}, el('button.btn.main', { onclick: async () => { c(); try { const r = await api('PATCH', 'notes/' + id, { shared: [...pick] }); if (E.id === id) { E.note.shared = r.shared; E.touched = false; editInfo(); } refresh(); } catch (e) { fail(e); } } }, tr('Übernehmen')))));
+  const c = dialog(tr('Teilen mit'), el('div', {}, contactChecks(pick), n.locked && el('p.dim', {}, tr('Auch alle, mit denen die Notiz geteilt ist, brauchen das Passwort.')), el('p.dim', {}, tr('Wer hier abgewählt wird, verliert die Notiz auf seinem Gerät.')), el('div.act', {}, el('button.btn.main', { onclick: async () => { c(); try { const r = await api('PATCH', 'notes/' + id, { shared: [...pick] }); if (E.id === id) { E.note.shared = r.shared; E.touched = false; editInfo(); } refresh(); } catch (e) { fail(e); } } }, tr('Übernehmen')))));
 }
 /**
  * EN: Menu with three dots.
@@ -451,10 +463,12 @@ async function shareDialog() {
  */
 function noteMenu() {
   const n = E.note, plain = () => ($('title').value + '\n' + textOf(E.ed.get())).trim();
-  menu(tr('Notiz'), [['tag', tr('Labels'), async () => { await save(); E.id ? labelDialog([E.id]) : toast(tr('Die Notiz ist noch leer')); }],
-    window.Android && ['send', tr('An andere App senden'), () => Android.share($('title').value, textOf(E.ed.get()), E.ed.get().filter(b => b.img).map(b => b.img).join(','))],
+  menu(tr('Notiz'), [!n.locked && n.owner === S.uid && ['lock', tr('Mit Passwort schützen'), lockDialog], n.locked && n.owner === S.uid && ['key', tr('Passwort ändern'), lockDialog], n.locked && n.owner === S.uid && ['unlock', tr('Passwortschutz entfernen'), unprotect],
+    ['tag', tr('Labels'), async () => { await save(); E.id ? labelDialog([E.id]) : toast(tr('Die Notiz ist noch leer')); }],
+    n.due && !n.org && ['people', tr('Jemanden einladen'), inviteDialog],
+    window.Android && ['send', tr('An andere App senden'), () => Android.share($('title').value, textOf(E.ed.get()), n.locked ? '' : E.ed.get().filter(b => b.img).map(b => b.img).join(','))],
     ['copy', tr('Text kopieren'), () => { if (window.Android) Android.copy(plain()); else copyText(plain()); toast(tr('Kopiert')); }],
-    ['note', tr('Duplizieren'), async () => { await save(); if (!E.id) return; const { title, blocks, color, bg, size, font, labels } = E.note, bl = E.ed.get(); try { const r = await api('POST', 'notes', { title: title + ' (' + tr('Kopie') + ')', blocks: bl, color, bg, size, font, labels }); await openNote(r.id); } catch (e) { fail(e); } }],
+    !n.locked && ['note', tr('Duplizieren'), async () => { await save(); if (!E.id) return; const { title, blocks, color, bg, size, font, labels } = E.note, bl = E.ed.get(); try { const r = await api('POST', 'notes', { title: title + ' (' + tr('Kopie') + ')', blocks: bl, color, bg, size, font, labels }); await openNote(r.id); } catch (e) { fail(e); } }],
     ['check', tr('Abgehakte Zeilen entfernen'), () => { const l = E.ed.get(); E.ed.undoS.push(E.ed.last); E.ed.load(l.filter(b => !b.done), true); mark(); }],
     [n.archived ? 'unarchive' : 'archive', n.archived ? tr('Aus dem Archiv holen') : tr('Archivieren'), async () => { await save(); if (E.id) { const id = E.id; await setNote({ archived: !n.archived }); E.touched = false; await closeEditor(true); if (n.archived) toast(tr('Archiviert'), tr('Rückgängig'), () => undoTrash([id], {})); } }],
     ['trash', n.owner === S.uid ? tr('In den Papierkorb') : tr('Aus meiner Liste entfernen'), async () => { await save(); if (E.id) { const id = E.id, own = n.owner === S.uid; await api('PATCH', 'notes/' + id, { trashed: true }).catch(fail); E.touched = false; E.dirty = false; await closeEditor(true); if (own) toast(tr('In den Papierkorb gelegt'), tr('Rückgängig'), () => undoTrash([id], { trashed: true })); } else closeEditor(true); }]]);
@@ -500,7 +514,7 @@ function imageMenu(b) {
  * DE: Android: Bilder aus Auswahl oder Kamera, abgelegt unter einem Einmal-Namen.
  * FR: Android : images choisies ou prises, sous un nom à usage unique.
  */
-window.androidImages = async names => { for (const n of names) try { const r = await fetch('/api/v1/images/' + n); if (!r.ok) throw new Error(tr('Bild nicht lesbar')); await addImages([await r.blob()]); } catch (e) { fail(e); } };
+window.androidImages = async names => { for (const n of names) try { const r = await fetch('/api/v1/images/' + n); if (!r.ok) throw new Error(tr('Bild nicht lesbar')); await addImages([await r.blob()]); if (E.lock) await ui('image/drop', { id: n }); } catch (e) { fail(e); } };
 /**
  * EN: Shared from another app: new note.
  * DE: Aus einer anderen App geteilt: neue Notiz.
@@ -509,6 +523,7 @@ window.androidImages = async names => { for (const n of names) try { const r = a
 window.androidShared = async () => {
   if (!window.Android) return; const j = JSON.parse(Android.shared() || 'null'); if (!j) return;
   while (dialogs.length) dialogs[dialogs.length - 1].close();
+  if (j.ics) return icsTake(j.ics, j.name);
   await openNote(null); $('title').value = j.title || ''; if (j.title) mark();
   if (j.text) { E.ed.root.focus({ preventScroll: true }); E.ed.setCaret([0, 0]); E.ed.insertText(j.text); }
   if (j.error) toast(tr(j.error));
@@ -546,7 +561,7 @@ $('menu').onclick = () => $('app').classList.add('nav'); $('shade').onclick = ()
 $('fab').onclick = plus;
 $('viewbtn').onclick = () => { saveSettings({ view: ((+S.settings.view || 2) % 3) + 1 }); drawList(); toast(LAYOUT[+S.settings.view][1]); };
 $('printbtn').onclick = () => S.list.length ? printDialog(S.list.map(n => n.id)) : toast(tr('Keine Notizen zum Drucken'));
-$('syncbtn').onclick = async () => { if (!S.peers.length) return adminDialog(); $('syncbtn').classList.add('busy'); try { const r = await ui('sync'); await loadState(); toast(!r.wlan ? tr('Abgleich nur im WLAN') : r.reached ? tr('Abgeglichen mit {0}', S.peers.filter(p => p.online).map(p => p.name).join(', ')) : tr('Kein Gerät erreichbar')); } catch (e) { fail(e); } $('syncbtn').classList.remove('busy'); };
+$('syncbtn').onclick = async () => { if (!S.peers.length) return modeOpen() ? modeDialog() : adminDialog(); $('syncbtn').classList.add('busy'); try { const r = await ui('sync'); await loadState(); toast(!r.wlan ? tr('Abgleich nur im WLAN') : r.reached ? tr('Abgeglichen mit {0}', S.peers.filter(p => p.online).map(p => p.name).join(', ')) : tr('Kein Gerät erreichbar')); } catch (e) { fail(e); } $('syncbtn').classList.remove('busy'); };
 let qT; $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => refresh().catch(fail), 150); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (window.onBack()) e.preventDefault(); return; }
@@ -559,6 +574,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySetti
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else ui('sync').catch(() => 0); });
 window.addEventListener('pagehide', () => save());
 (async () => {
-  await loadState(); S.seq = S.seqState; $('printbtn').hidden = !S.env.linux; noEditor(); await refresh(); watch();
-  if (!S.uname) welcome(); else { await window.androidShared(); window.androidNote(); }
+  await loadState(); S.seq = S.seqState; noEditor(); await refresh(); watch();
+  if (!S.uname) welcome(); else { await window.androidShared(); window.androidNote(); if (!E.open && !dialogs.length && modeOpen()) modeDialog(); }
 })().catch(fail);

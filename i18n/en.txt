@@ -394,3 +394,162 @@ Other browsers have to log in again afterwards.
 The password is not managed here
 The current password is wrong
 The new password needs at least 6 characters
+Calendar
+Invite someone
+Accepted
+Maybe
+Declined
+No answer yet
+Week {0}
+Back
+Today
+Week
+Month
+Year
+All day
+No appointments
+Wk
+Import calendar file
+Export calendar
+Manage calendars
+Same day at 8:00
+Evening before at 18:00
+Day before at 9:00
+Two days before at 18:00
+No reminder
+No appointment in the file
+Answer to invitation
+Appointment cancelled
+{0} has cancelled this appointment:
+{0} appointments
+Please choose
+Please choose first who you are
+Added to the calendar
+Invitation from {0}
+This appointment is already in the calendar and will be updated.
+I am
+Send answer to {0}
+Decline
+Accept
+Own appointments
+“–” keeps the colours of the file.
+As in the file
+New: {0}, changed: {1}, already there: {2}
+not readable: {0}
+Into this calendar
+For example “Waste collection” or “Holidays”. Leave empty: to your own appointments. Entries with a calendar name do not appear among the notes.
+Import
+Send
+Download the file first, then attach it to the e-mail. The recipient’s mail program recognises it as an appointment.
+Write e-mail
+All appointments
+Which appointments?
+The file (.ics) can be imported by any calendar program.
+Send
+Change {0}
+All {0} entries of this calendar will be deleted on all devices.
+No calendar imported yet.
+Do not change
+Not a valid e-mail address: {0}
+Please add an appointment first
+Only the person who invited can invite more guests
+Please also enter your own e-mail address
+Cancelled: {0}
+Invitation: {0}
+Invited: {0}
+At home (through the app)
+Invite at home
+Others (e-mail, messenger)
+E-mail addresses of the guests, one per line
+From the contacts
+Your e-mail address (for the answers)
+The invitation goes to your mail program as a calendar file through “Share”. When an answer arrives, open its attachment with Notes and you will see here who accepted. Without addresses only the appointment is sent, e.g. to a messenger.
+Cancel for everyone
+Are you coming?
+Text size of the note list
+Text size in the calendar
+The text will be this big
+Smaller
+Larger
+Your e-mail address (for invitations)
+Every {0} days
+Every {0} weeks
+Every {0} months
+Every {0} years
+until {0}
+Repeat until (empty = always)
+The end is before the beginning
+This appointment is in the past and will not ring
+End (date)
+End (time)
+Place
+After a change please send the invitation again.
+Invite
+Into the calendar
+This is not a calendar file
+Too many entries in the file
+There is no appointment with this guest for this answer
+This message belongs to an appointment of someone else
+There is already a newer version of this appointment
+This appointment is not in your calendar
+Not an invitation
+Please enter a valid e-mail address
+Part of this note was protected with a different password on another device.
+Enter other password
+The note was locked
+Not saved
+The note is locked and the latest changes have not been saved yet.
+Discard changes
+Back to the note
+Everyone the note is shared with needs the password too.
+Protect with password
+Remove password protection
+Protected notes are not printed. Please open and print them one by one.
+Protected note
+The two passwords are different.
+Repeat password
+Show password
+This note is protected by a password.
+Open
+The note was locked in the meantime. Please enter the password to save.
+The overview will then only show the title. Text and pictures are encrypted on all devices.
+This note has no title yet, so the overview will show “Protected note”.
+Important: without the password nobody can open the note again. It cannot be reset.
+Protect
+The note is now protected
+Remove password protection?
+Text and pictures can then be read without a password again, on all devices.
+Remove protection
+Password protection removed
+Other password
+This note is protected by a password
+This note has no password
+Only the owner can change the password
+The password needs at least 4 characters
+Part of this note has a different password. Please open it with that one first.
+A picture of this note has not arrived yet. Please try again later.
+Connect to server
+How would you like to use Notes?
+Switch syncing on again
+Only on this device
+Without a server. All notes stay here, nothing is synced. Can be changed at any time.
+Notes now runs on this device only
+Other device or enter address
+For a second phone or if the server is not found
+Connect to “{0}”
+Server found: {0}
+already paired
+Searching for the Notes server on the Wi-Fi …
+No server found. Is the Docker container running, and is this device on the same Wi-Fi? The search continues.
+Your name is shown with shared notes later. When pairing with the server, the name comes from there.
+On the PC, open in the browser and log in:
+Choose “Users & devices” there, then “Pair device”.
+Enter the code shown here.
+Notes that are already on this device will also go to the server.
+With server or other devices
+Syncing is paused. The pairing is kept and continues as soon as you switch it on again.
+All notes stay here. Remember to make a backup now and then (in the menu on the left).
+These backups are inside the app. If the device is lost or the app is deleted, they are gone. So save a file somewhere else now and then.
+Save as file
+File
+Syncing is switched off there

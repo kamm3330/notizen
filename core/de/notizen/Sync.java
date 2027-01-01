@@ -35,6 +35,21 @@ public class Sync {
     // DE: Android: nur im WLAN
     // FR: Android : seulement en Wi-Fi
     public Net net = () -> true;
+    /**
+     * EN: This is the server (Docker or PC); phones look for it at their first start.
+     * DE: Das hier ist der Server (Docker oder PC); Handys suchen ihn beim ersten Start.
+     * FR: Ceci est le serveur (Docker ou PC) ; les téléphones le cherchent au premier démarrage.
+     */
+    public boolean server;
+    /**
+     * EN: Used on this device only: nothing is sent and nothing answered. Pairings stay.
+     * DE: Nur auf diesem Gerät benutzt: nichts wird gesendet, nichts beantwortet. Kopplungen bleiben.
+     * FR: Utilisé seulement sur cet appareil : rien n'est envoyé, rien n'est répondu. Les associations restent.
+     */
+    public boolean solo() { return !server && core.settings().optBoolean("solo"); }
+    boolean on() { return !solo() && net.ok(); }
+    /** EN: pairing ends the use on one device. DE: Koppeln beendet die Nutzung auf nur einem Gerät. FR: l'association met fin à l'usage sur un seul appareil. */
+    void together() throws JSONException { synchronized (core) { if (!server) { core.settings().put("solo", false); core.saveState(); } } }
     final ScheduledExecutorService timer = Executors.newScheduledThreadPool(2, r -> { Thread t = new Thread(r, "sync-timer"); t.setDaemon(true); return t; });
     final ExecutorService pool = Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "sync"); t.setDaemon(true); return t; });
     final Map<String, JSONObject> status = new ConcurrentHashMap<>();
@@ -509,7 +524,7 @@ public class Sync {
                 return r;
             }
             case "putimage":
-                if (mayImage(peer, m.j.optString("id")) && Core.blobId(m.bin).equals(m.j.optString("id"))) { core.putImage(m.bin); core.changed(true); }
+                if (mayImage(peer, m.j.optString("id")) && Core.blobId(m.bin).equals(m.j.optString("id"))) { core.putBlob(m.bin); core.changed(true); }
                 return r;
             case "bye":
                 synchronized (core) { core.obj("peers").remove(dev); core.saveState(); }
@@ -586,7 +601,7 @@ public class Sync {
      * FR: Synchronise avec tous les appareils joignables et attend. Renvoie leur nombre.
      */
     public int syncAll() {
-        if (!net.ok()) return 0;
+        if (!on()) return 0;
         List<Future<Boolean>> fs = new ArrayList<>();
         for (JSONObject p : peers()) fs.add(pool.submit(() -> syncWith(p.getString("dev"))));
         int n = 0;
@@ -674,7 +689,7 @@ public class Sync {
         JSONArray need = missingImages(p);
         for (int i = 0; i < need.length(); i++) {
             Msg m = call(p, req("getimage").put("id", need.getString(i)), null);
-            if (!m.j.optBoolean("none") && m.bin.length > 0 && Core.blobId(m.bin).equals(need.getString(i))) { core.putImage(m.bin); got = true; }
+            if (!m.j.optBoolean("none") && m.bin.length > 0 && Core.blobId(m.bin).equals(need.getString(i))) { core.putBlob(m.bin); got = true; }
         }
         if (got) core.changed(peers().size() > 1);
         for (int i = 0; want != null && i < want.length(); i++) {
@@ -704,6 +719,7 @@ public class Sync {
 
     JSONObject me(String kind) throws JSONException {
         JSONObject j = new JSONObject().put("app", "notizen").put("k", kind).put("dev", core.dev()).put("name", core.state.optString("name")).put("port", port);
+        if (server) j.put("server", true);
         if (pairOpen()) j.put("pair", pairFor.equals("own") || pairFor.equals("other") ? pairFor : "managed").put("uname", core.state.optString("uname")).put("forName", pairFor.length() > 5 ? core.userName(pairFor) : "");
         return j;
     }
@@ -734,7 +750,7 @@ public class Sync {
      * FR: « Je suis là » : ceux qui me connaissent synchronisent aussitôt.
      */
     public void hello() {
-        if (udp == null || !net.ok()) return;
+        if (udp == null || !on()) return;
         try { send(udp, me("hello")); } catch (Exception e) { /* does not matter | egal | sans importance */ }
     }
 
@@ -752,14 +768,14 @@ public class Sync {
                 JSONObject j = new JSONObject(new String(b, 0, p.getLength(), "UTF-8"));
                 if (!j.optString("app").equals("notizen") || j.optString("dev").equals(core.dev())) continue;
                 String k = j.optString("k");
-                if (k.equals("who") && (j.optString("for").isEmpty() || j.optString("for").equals(core.dev()))) {
+                if (k.equals("who") && !solo() && (j.optString("for").isEmpty() || j.optString("for").equals(core.dev()))) {
                     byte[] d = me("here").toString().getBytes("UTF-8");
                     udp.send(new DatagramPacket(d, d.length, p.getSocketAddress()));
                 } else if (k.equals("hello")) {
                     boolean known;
                     String dev = j.optString("dev");
                     synchronized (core) { known = core.obj("peers").has(dev); }
-                    if (known && net.ok()) { touch(dev, null, p.getAddress().getHostAddress(), j.optInt("port")); pool.execute(() -> syncWith(dev)); }
+                    if (known && on()) { touch(dev, null, p.getAddress().getHostAddress(), j.optInt("port")); pool.execute(() -> syncWith(dev)); }
                 }
             } catch (IOException e) { if (udp.isClosed()) return; try { Thread.sleep(200); } catch (InterruptedException x) { return; } }
             catch (Exception e) { /* foreign packet | fremdes Paket | paquet étranger */ }
@@ -837,7 +853,7 @@ public class Sync {
         if (!target.equals("own") && !target.equals("other") && !core.managed(target)) throw new NoSuchElementException("Benutzer gibt es nicht");
         pairCode = String.format(Locale.ROOT, "%08d", Core.RND.nextInt(100000000));
         pairUntil = System.currentTimeMillis() + 300000; pairTries = 0; pairFor = target; lastPaired = "";
-        pairing.clear();
+        pairing.clear(); together();
         return new JSONObject().put("code", pairCode).put("until", pairUntil).put("addr", new JSONArray(addresses())).put("port", port);
     }
 
@@ -1007,6 +1023,7 @@ public class Sync {
             addPeer(a.getString("dev"), h.optString("name"), h.getString("uid"), h.optString("uname"), h.optLong("unameT"), d[0], host, port);
             if (h.optBoolean("hub")) { core.obj("peers").getJSONObject(a.getString("dev")).put("hub", true); core.saveState(); }
         }
+        together();
         core.changed(false);
         String dev = a.getString("dev");
         pool.execute(() -> syncWith(dev));

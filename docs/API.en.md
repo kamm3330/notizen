@@ -19,6 +19,8 @@ For other programs in the home network. The API is available on every device run
 | 401 | key missing or wrong |
 | 403 | the key may only read |
 | 404 | note, picture or address does not exist |
+| 423 | the note is protected by a password and not opened |
+| 429 | too many wrong passwords, wait a minute |
 
 Errors come as `{"error":"text"}`. The text is always German and may change: decide by the status.
 
@@ -33,10 +35,16 @@ Errors come as `{"error":"text"}`. The text is always German and may change: dec
 | `PATCH /notes/ID` | changes only the fields sent, answer: the note |
 | `POST /notes/ID/append` | adds lines: `{"text":"[ ] Butter"}` or `{"blocks":[…]}` |
 | `DELETE /notes/ID` | into the bin, with `?forever=1` permanently |
+| `POST /notes/ID/unlock` | open a protected note: `{"password":"…"}`, answer: the readable note with `lock` (token) |
+| `POST /notes/ID/lock` | protect a note, or with a token change the password: `{"password":"…"}` (4 characters or more, owner only) |
+| `POST /notes/ID/free` | remove the protection (with token, owner only) |
+| `POST /notes/ID/close` | invalidate the token |
 | `GET /labels` | all labels |
 | `POST /images` | picture (JPEG, PNG, GIF, WebP; up to 40 MB) as raw data, answer `{"image":"ID"}` |
 | `GET /images/ID` | picture data |
 | `GET /changes?since=SEQ&wait=25` | waits up to 25 s for a change and returns the new `seq` |
+| `GET /calendar.ics` | all appointments as an iCalendar file; `?cal=Waste` only this calendar, `?cal=` only own ones, `?id=ID` one appointment |
+| `POST /calendar?cal=Waste&color=braun&lead=360` | import an iCalendar file (raw data). Everything is optional; without `lead` the reminders of the file apply, `silent=1` turns them off. Answer: `{"added":…,"changed":…,"unchanged":…,"bad":…}`. Importing again creates no duplicates |
 
 **`view`:** `notes` (default), `archive`, `trash`, `all`, `due` (only notes with an appointment, next one first, finished ones last). **`since`:** only notes changed after this time. **Without `full=1`** `blocks` and `base` are missing and `text` is cut to 600 characters.
 
@@ -57,14 +65,21 @@ Errors come as `{"error":"text"}`. The text is always German and may change: dec
 | `trashed` | yes | in the bin. For a note owned by somebody else, `true` removes only yourself |
 | `shared` | owner only | list of user ids. Ids appear in `by`, `owner` and `shared` of existing notes |
 | `due` | yes | appointment, `0` = none |
-| `lead` | yes | remind this many minutes before, 0 to 43200 |
-| `repeat` | yes | empty, `day`, `week`, `month`, `year` |
+| `lead` | yes | remind this many minutes before, -1440 to 43200 (negative: after, e.g. -480 = all-day appointment, 8:00) |
+| `silent` | yes | do not remind |
+| `repeat`, `every`, `until` | yes | empty, `day`, `week`, `month`, `year`; every `every` (1 to 99) of them; last time, `0` = always |
+| `end`, `allday` | yes | end (`0` = none); all-day: `due` is midnight, `end` the midnight after the last day |
+| `place`, `cal` | yes | place; name of the imported calendar. Entries with `cal` are not in `view=notes` |
+| `cancelled` | yes | appointment cancelled |
+| `next` | no | date of a repetition to show (today or the next one) |
+| `guests`, `org`, `stat`, `rsvp` | no | guests with answer, organiser, own answer, answers of the users at home. `ACCEPTED`, `TENTATIVE`, `DECLINED` or empty |
 | `dueDone` | yes | finished. For a repeating appointment, `true` moves `due` to the next date and `dueDone` stays `false` |
 | `by`, `byName`, `device` | no | last changed by |
 | `owner`, `ownerName` | no | owner |
 | `conflict` | no | contains two versions |
 | `image` | no | id of the first picture |
 | `open`, `done` | no | number of open and ticked boxes |
+| `locked`, `unlocked` | no | protected by a password; currently open |
 
 ### `text`
 
@@ -91,6 +106,10 @@ A list of paragraphs, for example `{"t":"p","h":"<b>Text</b>"}`.
 ```
 
 Every device of everybody sharing the note rings at `due` minus `lead`. Changing `due` or `lead` makes it ring again. `due: 0` removes the appointment.
+
+### Protected notes
+
+Without opening, only the title is visible: `locked` is `true`, `text` and `blocks` are empty, search only finds the title. Changing `title`, `text` or `blocks` gives 423; colour, appointment, labels and so on work anyway. After `unlock`, send the token from `lock` with every call as the header `X-Lock`, for pictures also as `?lock=…`. It is valid for this one note, until 10 minutes after the last call or until a restart. Upload pictures for the note with `X-Lock`, then they are encrypted at once. Like the key, the password travels over plain HTTP.
 
 ### Changes at the same time
 

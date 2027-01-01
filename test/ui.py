@@ -98,3 +98,8 @@ class Seite:
     def enter(s): s.key('Enter', 13, txt='\r')
     def shot(s, f): open(f, 'wb').write(base64.b64decode(s.w.cmd('Page.captureScreenshot', format='png')['data']))
     def close(s): s.p.terminate(); s.p.wait(); shutil.rmtree(s.d, ignore_errors=True)
+
+
+def allein(x):
+    """EN: phone: first start, use only on this device. DE: Handy: erster Start, nur auf diesem Gerät. FR: téléphone : premier démarrage, seulement sur cet appareil."""
+    x.wait("dialogs.length === 1 && document.querySelector('.dlg h2').textContent.startsWith('Wie möchtest')"); x.text('Nur auf diesem Gerät'); x.wait('!dialogs.length && S.settings.solo === true')

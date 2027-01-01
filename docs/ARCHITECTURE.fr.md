@@ -17,8 +17,8 @@ Un noyau en Java et une interface en HTML/JavaScript servent partout. Android, l
 
 | Dossier | Contenu |
 |---|---|
-| `core/de/notizen/` | `Core` stockage, `Merge` versions et fusion, `Sync` synchronisation et association, `Reminders` rendez-vous, `Api` et `Http` serveur, `Text`, `Lang` |
-| `web/` | `app.js` liste et cadre, `editor.js` éditeur, `spell.js` + `spell/` orthographe, `termin.js` rendez-vous et appareil photo, `druck.js` impression, `settings.js` dialogues, `i18n.js` traduction, `icons.js`, `alt.js` (anciennes WebView), `style.css` |
+| `core/de/notizen/` | `Core` stockage, `Merge` versions et fusion, `Sync` synchronisation et association, `Ics` fichiers d'agenda, `Lock` notes avec mot de passe, `Reminders` rendez-vous, `Api` et `Http` serveur, `Text`, `Lang` |
+| `web/` | `app.js` liste et cadre, `editor.js` éditeur, `spell.js` + `spell/` orthographe, `kalender.js` agenda, invitations, tailles de texte, `termin.js` rendez-vous et appareil photo, `modus.js` avec serveur ou seul, `schloss.js` notes avec mot de passe, `druck.js` impression, `settings.js` dialogues, `i18n.js` traduction, `icons.js`, `alt.js` (anciennes WebView), `style.css` |
 | `web/dict/`, `web/lang/` | dictionnaires et langues (générés) |
 | `android/` | `App` contient le noyau, `MainActivity` fenêtre, `Bell` rappels, `SyncJob`, `LiveService`, `Wake`, `Bilder` échange d'images |
 | `linux/` | `Main.java` démarrage, `app/main.js` fenêtre, `app/preload.js` pont |
@@ -62,6 +62,12 @@ L'interface ne parle qu'au noyau de son propre appareil. Hors Docker, elle a bes
 
 **Rappels :** le rendez-vous est synchronisé dans la partie `m`. Chaque appareil retient lui-même s'il a déjà sonné. Android règle une alarme exacte pour le prochain (`Bell`), Linux vérifie toutes les quelques secondes et affiche une notification. Sous Linux, le programme doit fonctionner, en fenêtre ou en arrière-plan.
 
+**Agenda :** chaque rendez-vous est une note, ses champs sont dans la partie `m`. `kalender.js` dessine semaine, mois et année, `Ics.java` lit et écrit les fichiers. Sont utilisés iCalendar (RFC 5545) et, d'iTIP (RFC 5546), `REQUEST`, `REPLY`, `CANCEL` et `PUBLISH`. iMIP (RFC 6047) et CalDAV (RFC 4791/6638) ne sont pas intégrés : le fichier passe par « Partager » vers la messagerie, l'application n'a donc besoin ni de compte ni de serveur. Les règles que l'application ne sait pas répéter (« dernier vendredi du mois », exceptions) deviennent des rendez-vous isolés, d'un an en arrière à deux ans en avant.
+
+**Avec serveur ou seul :** `settings.solo` vaut `true` (cet appareil seulement), `false` (synchronise) ou est absent (pas encore choisi). Seul, le noyau n'envoie rien, ne répond pas aux recherches et refuse les synchronisations (`Sync.solo`) ; Android ne planifie aucune tâche de fond. Les associations restent, une nouvelle association réactive la synchronisation. Un serveur répond aux recherches avec `"server":true`.
+
+**Notes avec mot de passe :** dans la partie `c`, `blocks` est alors vide et `lock` s'ajoute, une liste d'enveloppes. Chacune contient les blocs, chiffrés avec une clé aléatoire de la note (AES-256-GCM), et cette clé, chiffrée avec le mot de passe (PBKDF2-SHA256, 200 000 tours). Les images sont chiffrées de même (les fichiers commencent par `NZL1`) ; chaque appareil supprime les fichiers lisibles dès que la protection y arrive. La synchronisation n'a pas besoin du mot de passe : après des modifications simultanées, toutes les enveloppes restent et ne sont fusionnées qu'à l'ouverture. La clé d'une note ouverte reste en mémoire ; l'interface la connaît par un jeton et verrouille après 5 minutes sans saisie. Titre, couleur, rendez-vous et lieu restent lisibles. Les anciennes sauvegardes contiennent le texte d'avant. Les appareils en version antérieure à 1.4 affichent les notes protégées vides.
+
 **Impression :** `druck.js` mesure chaque note dans le navigateur. En 3 × 3, elle occupe 1, 2 ou 3 cases d'une colonne ; ce qui ne tient pas continue dans la colonne suivante.
 
 ## Langues
@@ -84,6 +90,9 @@ Le texte allemand est la clé : `tr('Speichern')`. Pour modifier ou ajouter un t
 | `docker compose -f docker/compose.yml up -d --build` | serveur |
 | `test/kern.sh` | noyau, synchronisation, droits, rendez-vous, 1000 modifications aléatoires |
 | `test/ui_test.py DOSSIER a\|b`, `test/ui_neu.py DOSSIER` | interface dans Chromium, avec captures d'écran |
+| `test/ui_kalender.py DOSSIER` | agenda, import, invitation aller et retour, tailles de texte |
+| `test/ui_schloss.py DOSSIER` | notes avec mot de passe sur PC et téléphone |
+| `test/ui_modus.py DOSSIER` | premier démarrage du téléphone, avec et sans serveur |
 | `test/ui_lang.py DOSSIER PORT fr en` | langues : restes allemands, textes coupés |
 | `test/api_test.sh ADRESSE MOT_DE_PASSE` | API et connexion d'un serveur Docker |
 | `test/ui_docker.py DOSSIER`, `test/docker_sync.py PORT MOT_DE_PASSE`, `test/firefox.py …` | mode Docker : connexion et mot de passe, deux téléphones via le serveur, Firefox (serveur de test vide uniquement) |

@@ -22,6 +22,11 @@ D=$(( ($(date +%s) + 86400) * 1000 )); X=$(c -H "$A" -X PATCH -d "{\"due\":$D,\"
 t "view=due" "$(c -H "$A" "$P/notes?view=due")" "$ID"; t "view falsch" "$(c -i -H "$A" "$P/notes?view=xx")" " 400 "
 X=$(c -H "$A" -X PATCH -d '{"dueDone":true}' $P/notes/$ID); t weitergerueckt "$X" '"dueDone":false'; [[ "$X" != *"\"due\":$D"* ]] || t "due verschoben" alt neu
 t "Termin weg" "$(c -H "$A" -X PATCH -d '{"due":0}' $P/notes/$ID)" '"due":0'
+X=$(c -H "$A" -d '{"password":"geheim"}' $P/notes/$ID/lock); L=$(grep -o '"lock":"[0-9a-f]*' <<<"$X" | cut -c9-); t schuetzen "$X" '"unlocked":true'; X=$(c -H "$A" $P/notes/$ID); t "Text weg" "$X" '"text":""'; [[ "$X" != *20:15* ]] || t "Text zu sehen" alt neu
+t "mit Marke lesbar" "$(c -H "$A" -H "X-Lock: $L" $P/notes/$ID)" 20:15; t "anhaengen gesperrt" "$(c -i -H "$A" -d '{"text":"x"}' $P/notes/$ID/append)" " 423 "; t "anhaengen mit Marke" "$(c -H "$A" -H "X-Lock: $L" -d '{"text":"dazu"}' $P/notes/$ID/append)" dazu; t "falsches Notizpasswort" "$(c -i -H "$A" -d '{"password":"nein"}' $P/notes/$ID/unlock)" " 403 "
+BV=$(c -H "$A" -H "X-Lock: $L" --data-binary @$J.png $P/images | grep -o '[0-9a-f]\{40\}'); t "Bild gesperrt" "$(c -i -H "$A" $P/images/$BV | head -1)" " 423 "; t "Bild mit Marke" "$(c -H "$A" "$P/images/$BV?lock=$L" | file -)" "PNG image data, 40 x 30"
+t "Nur-Lesen darf oeffnen" "$(c -H "Authorization: Bearer $R" -d '{"password":"geheim"}' $P/notes/$ID/unlock)" 20:15; c -H "$A" -H "X-Lock: $L" -d '{}' $P/notes/$ID/close >/dev/null; t "Marke ungueltig" "$(c -H "$A" -H "X-Lock: $L" $P/notes/$ID)" '"text":""'
+L=$(c -H "$A" -d '{"password":"geheim"}' $P/notes/$ID/unlock | grep -o '"lock":"[0-9a-f]*' | cut -c9-); t "Schutz weg" "$(c -H "$A" -H "X-Lock: $L" -d '{}' $P/notes/$ID/free)" '"locked":false'
 t "Sprache" "$(c -b $J $U/lang.js)" window.LANG; t "Woerterbuch" "$(c -b $J $U/dict/fr.dict | file -)" gzip
 t "kein Bild" "$(c -H "$A" -d 'hallo' $P/images)" JPEG
 t "nur lesen" "$(c -H "Authorization: Bearer $R" -d '{}' $P/notes)" "nur lesen"; t "lesen geht" "$(c -H "Authorization: Bearer $R" $P/notes)" "$ID"

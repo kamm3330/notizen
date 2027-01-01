@@ -19,6 +19,8 @@ Pour d'autres programmes du réseau domestique. L'API existe sur chaque appareil
 | 401 | clé absente ou fausse |
 | 403 | la clé ne permet que la lecture |
 | 404 | la note, l'image ou l'adresse n'existe pas |
+| 423 | la note est protégée par un mot de passe et n'est pas ouverte |
+| 429 | trop de mots de passe erronés, attendre une minute |
 
 Les erreurs arrivent sous la forme `{"error":"texte"}`. Le texte est toujours en allemand et peut changer : se fier au statut.
 
@@ -33,10 +35,16 @@ Les erreurs arrivent sous la forme `{"error":"texte"}`. Le texte est toujours en
 | `PATCH /notes/ID` | ne modifie que les champs envoyés, réponse : la note |
 | `POST /notes/ID/append` | ajoute des lignes : `{"text":"[ ] Beurre"}` ou `{"blocks":[…]}` |
 | `DELETE /notes/ID` | dans la corbeille, définitivement avec `?forever=1` |
+| `POST /notes/ID/unlock` | ouvrir une note protégée : `{"password":"…"}`, réponse : la note lisible avec `lock` (jeton) |
+| `POST /notes/ID/lock` | protéger une note, ou avec un jeton changer le mot de passe : `{"password":"…"}` (4 caractères au moins, propriétaire seulement) |
+| `POST /notes/ID/free` | retirer la protection (avec jeton, propriétaire seulement) |
+| `POST /notes/ID/close` | invalider le jeton |
 | `GET /labels` | toutes les étiquettes |
 | `POST /images` | image (JPEG, PNG, GIF, WebP ; jusqu'à 40 Mo) en données brutes, réponse `{"image":"ID"}` |
 | `GET /images/ID` | données de l'image |
 | `GET /changes?since=SEQ&wait=25` | attend une modification jusqu'à 25 s et renvoie le nouveau `seq` |
+| `GET /calendar.ics` | tous les rendez-vous en fichier iCalendar ; `?cal=Déchets` seulement cet agenda, `?cal=` seulement les propres, `?id=ID` un rendez-vous |
+| `POST /calendar?cal=Déchets&color=braun&lead=360` | importer un fichier iCalendar (données brutes). Tout est facultatif ; sans `lead`, les rappels du fichier s'appliquent, `silent=1` les désactive. Réponse : `{"added":…,"changed":…,"unchanged":…,"bad":…}`. Un nouvel import ne crée pas de doublons |
 
 **`view` :** `notes` (par défaut), `archive`, `trash`, `all`, `due` (seulement les notes avec rendez-vous, le prochain d'abord, les terminés à la fin). **`since` :** seulement les notes modifiées après cette heure. **Sans `full=1`**, `blocks` et `base` manquent et `text` est limité à 600 caractères.
 
@@ -57,14 +65,21 @@ Les erreurs arrivent sous la forme `{"error":"texte"}`. Le texte est toujours en
 | `trashed` | oui | dans la corbeille. Pour la note d'un autre, `true` ne retire que vous-même |
 | `shared` | propriétaire | liste d'identifiants d'utilisateurs, visibles dans `by`, `owner` et `shared` des notes existantes |
 | `due` | oui | rendez-vous, `0` = aucun |
-| `lead` | oui | rappeler ce nombre de minutes avant, de 0 à 43200 |
-| `repeat` | oui | vide, `day`, `week`, `month`, `year` |
+| `lead` | oui | rappeler tant de minutes avant, de -1440 à 43200 (négatif : après, p. ex. -480 = journée entière, 8 h) |
+| `silent` | oui | ne pas rappeler |
+| `repeat`, `every`, `until` | oui | vide, `day`, `week`, `month`, `year` ; tous les `every` (1 à 99) ; dernier moment, `0` = toujours |
+| `end`, `allday` | oui | fin (`0` = aucune) ; journée entière : `due` est minuit, `end` le minuit après le dernier jour |
+| `place`, `cal` | oui | lieu ; nom de l'agenda importé. Les entrées avec `cal` ne sont pas dans `view=notes` |
+| `cancelled` | oui | rendez-vous annulé |
+| `next` | non | date d'une répétition à afficher (aujourd'hui ou la suivante) |
+| `guests`, `org`, `stat`, `rsvp` | non | invités avec réponse, organisateur, propre réponse, réponses des utilisateurs de la maison. `ACCEPTED`, `TENTATIVE`, `DECLINED` ou vide |
 | `dueDone` | oui | terminé. Pour un rendez-vous répété, `true` déplace `due` à la date suivante et `dueDone` reste `false` |
 | `by`, `byName`, `device` | non | dernière modification par |
 | `owner`, `ownerName` | non | propriétaire |
 | `conflict` | non | contient deux versions |
 | `image` | non | identifiant de la première image |
 | `open`, `done` | non | nombre de cases ouvertes et cochées |
+| `locked`, `unlocked` | non | protégée par mot de passe ; actuellement ouverte |
 
 ### `text`
 
@@ -91,6 +106,10 @@ Une liste de paragraphes, p. ex. `{"t":"p","h":"<b>Texte</b>"}`.
 ```
 
 Chaque appareil de toutes les personnes concernées sonne à l'heure `due` moins `lead`. Si `due` ou `lead` change, il sonne à nouveau. `due: 0` supprime le rendez-vous.
+
+### Notes protégées
+
+Sans ouverture, seul le titre est visible : `locked` vaut `true`, `text` et `blocks` sont vides, la recherche ne trouve que le titre. Modifier `title`, `text` ou `blocks` donne 423 ; couleur, rendez-vous, étiquettes, etc. restent possibles. Après `unlock`, envoyer le jeton de `lock` à chaque appel dans l'en-tête `X-Lock`, pour les images aussi avec `?lock=…`. Il vaut pour cette seule note, jusqu'à 10 minutes après le dernier appel ou jusqu'au redémarrage. Envoyer les images de la note avec `X-Lock` : elles sont alors chiffrées aussitôt. Comme la clé, le mot de passe passe par HTTP simple.
 
 ### Modifications simultanées
 

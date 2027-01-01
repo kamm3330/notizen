@@ -19,6 +19,8 @@ Für andere Programme im Heimnetz. Die API gibt es auf jedem Gerät, auf dem Not
 | 401 | Schlüssel fehlt oder ist falsch |
 | 403 | der Schlüssel darf nur lesen |
 | 404 | Notiz, Bild oder Adresse gibt es nicht |
+| 423 | die Notiz ist mit einem Passwort geschützt und nicht geöffnet |
+| 429 | zu viele falsche Passwörter, eine Minute warten |
 
 Fehler kommen als `{"error":"Text"}`. Der Text ist immer deutsch und kann sich ändern: nach dem Status entscheiden.
 
@@ -33,10 +35,16 @@ Fehler kommen als `{"error":"Text"}`. Der Text ist immer deutsch und kann sich �
 | `PATCH /notes/ID` | ändert nur die mitgeschickten Felder, Antwort: die Notiz |
 | `POST /notes/ID/append` | hängt Zeilen an: `{"text":"[ ] Butter"}` oder `{"blocks":[…]}` |
 | `DELETE /notes/ID` | in den Papierkorb, mit `?forever=1` endgültig |
+| `POST /notes/ID/unlock` | geschützte Notiz öffnen: `{"password":"…"}`, Antwort: die lesbare Notiz mit `lock` (Marke) |
+| `POST /notes/ID/lock` | Notiz schützen, oder mit Marke das Passwort ändern: `{"password":"…"}` (ab 4 Zeichen, nur der Besitzer) |
+| `POST /notes/ID/free` | Schutz entfernen (mit Marke, nur der Besitzer) |
+| `POST /notes/ID/close` | Marke ungültig machen |
 | `GET /labels` | alle Labels |
 | `POST /images` | Bild (JPEG, PNG, GIF, WebP; bis 40 MB) als Rohdaten, Antwort `{"image":"KENNUNG"}` |
 | `GET /images/KENNUNG` | Bilddaten |
 | `GET /changes?since=SEQ&wait=25` | wartet bis zu 25 s auf eine Änderung und liefert die neue `seq` |
+| `GET /calendar.ics` | alle Termine als iCalendar-Datei; `?cal=Müllabfuhr` nur dieser Kalender, `?cal=` nur eigene, `?id=ID` ein Termin |
+| `POST /calendar?cal=Müllabfuhr&color=braun&lead=360` | iCalendar-Datei (Rohdaten) einlesen. Alle Angaben sind freiwillig; ohne `lead` gelten die Erinnerungen der Datei, `silent=1` schaltet sie ab. Antwort: `{"added":…,"changed":…,"unchanged":…,"bad":…}`. Erneutes Einlesen legt nichts doppelt an |
 
 **`view`:** `notes` (Standard), `archive`, `trash`, `all`, `due` (nur Notizen mit Termin, der nächste zuerst, erledigte am Ende). **`since`:** nur nach dieser Zeit geänderte Notizen. **Ohne `full=1`** fehlen `blocks` und `base`, und `text` ist auf 600 Zeichen gekürzt.
 
@@ -57,14 +65,21 @@ Fehler kommen als `{"error":"Text"}`. Der Text ist immer deutsch und kann sich �
 | `trashed` | ja | im Papierkorb. Bei einer fremden Notiz trägt `true` nur dich selbst aus |
 | `shared` | nur Besitzer | Liste von Benutzerkennungen. Kennungen stehen in `by`, `owner` und `shared` vorhandener Notizen |
 | `due` | ja | Termin, `0` = keiner |
-| `lead` | ja | so viele Minuten vorher erinnern, 0 bis 43200 |
-| `repeat` | ja | leer, `day`, `week`, `month`, `year` |
+| `lead` | ja | so viele Minuten vorher erinnern, -1440 bis 43200 (negativ: danach, z. B. -480 = ganztägiger Termin, 8 Uhr) |
+| `silent` | ja | nicht erinnern |
+| `repeat`, `every`, `until` | ja | leer, `day`, `week`, `month`, `year`; alle `every` (1 bis 99) davon; letzter Zeitpunkt, `0` = immer |
+| `end`, `allday` | ja | Ende (`0` = keins); ganztägig: `due` ist Mitternacht, `end` die Mitternacht nach dem letzten Tag |
+| `place`, `cal` | ja | Ort; Name des eingelesenen Kalenders. Einträge mit `cal` stehen nicht in `view=notes` |
+| `cancelled` | ja | Termin abgesagt |
+| `next` | nein | anzuzeigender Termin einer Wiederholung (heute oder der nächste) |
+| `guests`, `org`, `stat`, `rsvp` | nein | Gäste mit Antwort, Einladender, eigene Antwort, Antworten der Benutzer im Haus. `ACCEPTED`, `TENTATIVE`, `DECLINED` oder leer |
 | `dueDone` | ja | erledigt. Bei wiederholten Terminen rückt `true` `due` auf das nächste Datum, `dueDone` bleibt `false` |
 | `by`, `byName`, `device` | nein | zuletzt geändert von |
 | `owner`, `ownerName` | nein | Besitzer |
 | `conflict` | nein | enthält zwei Versionen |
 | `image` | nein | Kennung des ersten Bildes |
 | `open`, `done` | nein | Zahl der offenen und abgehakten Kästchen |
+| `locked`, `unlocked` | nein | mit Passwort geschützt; gerade geöffnet |
 
 ### `text`
 
@@ -91,6 +106,10 @@ Eine Liste von Absätzen, z. B. `{"t":"p","h":"<b>Text</b>"}`.
 ```
 
 Jedes Gerät aller Beteiligten klingelt zur Zeit `due` minus `lead`. Wird `due` oder `lead` geändert, klingelt es erneut. `due: 0` entfernt den Termin.
+
+### Geschützte Notizen
+
+Ohne Öffnen ist nur der Titel zu sehen: `locked` ist `true`, `text` und `blocks` sind leer, die Suche findet nur den Titel. `title`, `text` und `blocks` zu ändern ergibt 423; Farbe, Termin, Labels usw. gehen auch so. Nach `unlock` die Marke aus `lock` bei jedem Aufruf als Kopfzeile `X-Lock` mitschicken, bei Bildern auch als `?lock=…`. Sie gilt für diese eine Notiz, bis 10 Minuten nach dem letzten Aufruf oder bis zum Neustart. Bilder für die Notiz mit `X-Lock` hochladen, dann werden sie gleich verschlüsselt. Das Passwort geht wie der Schlüssel über einfaches HTTP.
 
 ### Gleichzeitige Änderungen
 

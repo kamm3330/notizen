@@ -13,7 +13,7 @@ try:
         pc.api('POST', '/ui/settings', {'settings': {'lang': l}}); s.w.cmd('Page.navigate', url=f'http://127.0.0.1:{pc.port}/'); s.wait(f"typeof S !== 'undefined' && S.uname && LANG.code === '{l}' && S.list.length")
         words = json.load(open(f'{ROOT}/web/lang/{l}.json', encoding='utf-8')); same = {k for k in keys if words[k] == k}
         seen = []
-        for name, js in [('liste', "openNote(S.list[0].id)"), ('aussehen', "togglePal('x', lookPal)"), ('termin', 'dueDialog()'), ('einst', 'settingsDialog()'), ('admin', 'adminDialog()'), ('sicherung', 'backupDialog()'), ('druck', 'printDialog([E.id])')]:
+        for name, js in [('liste', "openNote(S.list[0].id)"), ('aussehen', "togglePal('x', lookPal)"), ('termin', 'dueDialog()'), ('einst', 'settingsDialog()'), ('admin', 'adminDialog()'), ('sicherung', 'backupDialog()'), ('druck', 'printDialog([E.id])'), ('einladen', 'inviteDialog()'), ('ausgeben', 'exportDialog()'), ('verwalten', 'manageDialog()'), ('kalendermenue', 'calMenu()'), ('woche', "S.view = 'cal'; S.settings.calMode = 'week'; void refresh()"), ('monat', "S.settings.calMode = 'month'; drawCal()")]:
             s.js(js); time.sleep(.45)
             seen += s.js("[...document.querySelectorAll('button, label, h1, h2, h3, p, small, option, span')].filter(e => !e.children.length || e.matches('button')).flatMap(e => [e.textContent.trim(), e.title || '', e.getAttribute('aria-label') || '']).filter(Boolean)")
             cut = s.js("[...document.querySelectorAll('.btn, .tools button, #side button, .dlg h2')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map(e => e.textContent)")

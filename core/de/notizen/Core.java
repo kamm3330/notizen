@@ -16,7 +16,7 @@ import java.util.zip.*;
  *     réglages). Les méthodes qui modifient sont synchronisées.
  */
 public class Core {
-    public static final String VERSION = "1.2.0", DATE = "2026-12-30";
+    public static final String VERSION = "1.5.0", DATE = "2027-01-01";
     public final File dir, notesDir, blobDir;
     public final Map<String, JSONObject> notes = new HashMap<>();
     public JSONObject state;
@@ -29,6 +29,7 @@ public class Core {
      */
     public Runnable onAny = () -> { };
     static final SecureRandom RND = new SecureRandom();
+    public final Lock lock = new Lock(this);
 
     /**
      * EN: Opens the data folder or sets up a new one with its own device and user id.
@@ -82,9 +83,10 @@ public class Core {
      * DE: Schreibt sicher: erst eine Zwischendatei, dann umbenennen, damit ein Stromausfall nie eine halbe Datei hinterlässt.
      * FR: Écriture sûre : d'abord un fichier temporaire, puis renommage ; une coupure ne laisse jamais un fichier incomplet.
      */
-    public static void write(File f, byte[] d) throws IOException {
+    public static void write(File f, byte[] d) throws IOException { write(f, d, true); }
+    static void write(File f, byte[] d, boolean sync) throws IOException {
         File t = new File(f.getPath() + "." + rnd(3) + ".tmp");
-        try (FileOutputStream o = new FileOutputStream(t)) { o.write(d); o.getFD().sync(); }
+        try (FileOutputStream o = new FileOutputStream(t)) { o.write(d); if (sync) o.getFD().sync(); }
         Files.move(t.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
@@ -122,11 +124,20 @@ public class Core {
      * FR: Augmente « seq » et réveille les requêtes en attente ; trigger=true lance aussi la synchronisation.
      */
     public synchronized void changed(boolean trigger) {
+        if (quiet) return;
         seq++;
         notifyAll();
         onAny.run();
         if (trigger) onChange.run();
     }
+
+    private boolean quiet;
+    /**
+     * EN: Many changes at once (importing a calendar): report them only at the end. Only while holding the lock.
+     * DE: Viele Änderungen auf einmal (Kalender einlesen): erst am Ende melden. Nur unter der Sperre benutzen.
+     * FR: Beaucoup de modifications à la fois (import d'un agenda) : ne les signaler qu'à la fin. Seulement sous verrou.
+     */
+    synchronized void quiet(boolean on) { quiet = on; if (!on) changed(true); }
 
     /**
      * EN: Writes a note to disk and into memory.
@@ -136,10 +147,31 @@ public class Core {
     void store(JSONObject n) throws JSONException {
         String id = n.getString("id");
         if (!okId(id)) throw new IllegalArgumentException("Kennung");
-        try { write(new File(notesDir, id + ".json"), n.toString().getBytes("UTF-8")); }
+        try { write(new File(notesDir, id + ".json"), n.toString().getBytes("UTF-8"), !quiet); }
         catch (IOException e) { throw new RuntimeException("Speichern fehlgeschlagen: " + e.getMessage(), e); }
-        notes.put(id, n);
+        JSONObject was = notes.put(id, n);
+        // EN: now protected, also from another device: the readable pictures must go at once
+        // DE: jetzt geschützt, auch von einem anderen Gerät aus: die lesbaren Bilder müssen sofort weg
+        // FR: protégée à présent, même depuis un autre appareil : les images lisibles doivent disparaître aussitôt
+        if (was != null && Lock.locked(n.optJSONObject("c")) && !Lock.locked(was.optJSONObject("c"))) for (String i : images(was)) dropImage(i);
     }
+
+    /**
+     * EN: Deletes a picture at once if no note uses it.
+     * DE: Löscht ein Bild sofort, wenn keine Notiz es benutzt.
+     * FR: Supprime aussitôt une image qu'aucune note n'utilise.
+     */
+    public synchronized void dropImage(String id) {
+        for (JSONObject n : notes.values()) if (images(n).contains(id)) return;
+        if (okId(id)) image(id).delete();
+    }
+
+    /**
+     * EN: Readable text of a note, empty if it is protected.
+     * DE: Lesbarer Text einer Notiz, leer wenn sie geschützt ist.
+     * FR: Texte lisible d'une note, vide si elle est protégée.
+     */
+    static String text(JSONObject n) { JSONObject c = n.optJSONObject("c"); return c == null || Lock.locked(c) ? "" : Text.of(c.optJSONArray("blocks")); }
 
     /**
      * EN: Allowed id? Also protects file names.
@@ -217,7 +249,13 @@ public class Core {
      * DE: Legt an (id == null) oder ändert. Felder wie in der API; nur vorhandene Felder werden geändert.
      * FR: Crée (id == null) ou modifie une note. Champs comme dans l'API ; seuls les champs présents sont modifiés.
      */
-    public synchronized JSONObject edit(String id, JSONObject f) throws JSONException {
+    public JSONObject edit(String id, JSONObject f) throws JSONException { return edit(id, f, null); }
+    /**
+     * EN: The same with an opened protected note (see Lock).
+     * DE: Dasselbe mit einer geöffneten geschützten Notiz (siehe Lock).
+     * FR: Idem avec une note protégée ouverte (voir Lock).
+     */
+    public synchronized JSONObject edit(String id, JSONObject f, Lock.Session open) throws JSONException {
         JSONObject n;
         if (id == null) {
             id = f.optString("id");
@@ -234,7 +272,7 @@ public class Core {
             n = Merge.copy(n);
         }
         if (f.has("title") || f.has("blocks") || f.has("text")) {
-            JSONObject old = n.getJSONObject("c"), c = Merge.copy(old);
+            JSONObject stored = n.getJSONObject("c"), old = Lock.locked(stored) ? Lock.read(n, open) : stored, c = Merge.copy(old);
             if (f.has("title")) c.put("title", cut(f.optString("title"), 2000));
             if (f.has("text")) c.put("blocks", Text.blocks(f.optString("text")));
             if (f.has("blocks")) c.put("blocks", cleanBlocks(f.getJSONArray("blocks")));
@@ -256,13 +294,13 @@ public class Core {
                     r.put("vv", Merge.bump(r.getJSONObject("vv"), dev()));
                     n.put("c", r);
                 }
+                if (old != stored && n.getJSONObject("c") != stored) n.put("c", lock.again(id, n.getJSONObject("c"), stored, open));
             }
         }
         boolean cm = false;
         for (String k : new String[]{"color", "bg", "size", "font"}) cm |= f.has(k) && !f.optString(k).equals(n.getJSONObject("m").optString(k));
         JSONObject m0 = n.getJSONObject("m");
-        cm |= f.has("due") && f.optLong("due") != m0.optLong("due") || f.has("lead") && f.optInt("lead") != m0.optInt("lead")
-                || f.has("repeat") && !f.optString("repeat").equals(m0.optString("repeat")) || f.has("dueDone") && f.optBoolean("dueDone") != m0.optBoolean("dueDone");
+        cm |= Reminders.differs(m0, f) || f.has("answer");
         if (f.has("trashed") && f.optBoolean("trashed") != trashed(n)) {
             if (uid().equals(n.getJSONObject("s").optString("owner"))) cm = true;
             else if (f.optBoolean("trashed")) leave(n);
@@ -272,6 +310,8 @@ public class Core {
             JSONObject m = editPart(n, "m");
             for (String k : new String[]{"color", "bg", "size", "font"}) if (f.has(k)) m.put(k, cut(f.optString(k), 40));
             Reminders.edit(m, f, System.currentTimeMillis());
+            // EN: answer of a user at home to a shared appointment | DE: Antwort eines Benutzers im Haus auf einen geteilten Termin | FR: réponse d'un utilisateur de la maison à un rendez-vous partagé
+            if (f.has("answer") && f.optString("answer").matches("ACCEPTED|TENTATIVE|DECLINED")) { JSONObject r = m.optJSONObject("rsvp"); m.put("rsvp", (r == null ? new JSONObject() : r).put(uid(), f.optString("answer"))); }
             boolean now = f.has("trashed") ? f.optBoolean("trashed") : was;
             m.put("trashed", now ? (was ? m.optLong("trashed") : Math.max(System.currentTimeMillis(), ct(n) + 1)) : 0);
         }
@@ -457,6 +497,10 @@ public class Core {
             JSONObject o = b.optJSONObject(i);
             if (o != null && okId(o.optString("img"))) r.add(o.optString("img"));
         }
+        if (Lock.locked(c)) for (JSONObject e : Merge.list(c.optJSONArray("lock"))) {
+            JSONArray l = e.optJSONArray("imgs");
+            for (int i = 0; l != null && i < l.length(); i++) if (okId(l.optString(i))) r.add(l.optString(i));
+        }
         return r;
     }
 
@@ -475,8 +519,8 @@ public class Core {
         return null;
     }
 
-    static String blobId(byte[] d) throws Exception {
-        return Merge.hex(java.security.MessageDigest.getInstance("SHA-256").digest(d)).substring(0, 40);
+    static String blobId(byte[] d) {
+        try { return Merge.hex(java.security.MessageDigest.getInstance("SHA-256").digest(d)).substring(0, 40); } catch (java.security.NoSuchAlgorithmException e) { throw new RuntimeException(e); }
     }
 
     /**
@@ -486,6 +530,11 @@ public class Core {
      */
     public String putImage(byte[] d) throws Exception {
         if (mime(d) == null) throw new IllegalArgumentException("Nur JPEG, PNG, GIF oder WebP");
+        return putBlob(d);
+    }
+    /** EN: also takes encrypted pictures. DE: nimmt auch verschlüsselte Bilder. FR: accepte aussi les images chiffrées. */
+    String putBlob(byte[] d) throws IOException {
+        if (mime(d) == null && !Lock.sealed(d)) throw new IllegalArgumentException("Nur JPEG, PNG, GIF oder WebP");
         String id = blobId(d);
         File f = new File(blobDir, id);
         if (!f.exists()) write(f, d); else f.setLastModified(System.currentTimeMillis());
@@ -523,7 +572,8 @@ public class Core {
         if (gone(n)) return new JSONObject().put("id", n.optString("id")).put("gone", true);
         JSONObject c = n.getJSONObject("c"), m = n.getJSONObject("m"), s = n.getJSONObject("s"), p = n.optJSONObject("p");
         if (p == null) p = new JSONObject();
-        JSONArray bl = c.optJSONArray("blocks");
+        boolean locked = Lock.locked(c);
+        JSONArray bl = locked ? null : c.optJSONArray("blocks");
         String text = Text.of(bl);
         boolean conflict = false;
         String img = "";
@@ -541,9 +591,12 @@ public class Core {
                 .put("pinned", p.optBoolean("pinned")).put("archived", p.optBoolean("archived")).put("noask", p.optBoolean("noask"))
                 .put("labels", p.optJSONArray("labels") == null ? new JSONArray() : p.optJSONArray("labels"))
                 .put("due", m.optLong("due")).put("lead", m.optInt("lead")).put("repeat", m.optString("repeat")).put("dueDone", m.optBoolean("dueDone"))
+                .put("next", m.optLong("due") == 0 ? 0 : Reminders.next(m)).put("end", m.optLong("end")).put("allday", m.optBoolean("allday")).put("silent", m.optBoolean("silent")).put("every", Math.max(1, m.optInt("every"))).put("until", m.optLong("until"))
+                .put("place", m.optString("place")).put("cal", m.optString("cal")).put("cancelled", m.optBoolean("cancelled"))
                 .put("trashed", trashed(n)).put("owner", s.optString("owner")).put("ownerName", userName(s.optString("owner")))
                 .put("shared", s.optJSONArray("shared") == null ? new JSONArray() : s.optJSONArray("shared"))
-                .put("conflict", conflict).put("image", img).put("open", open).put("done", done);
+                .put("conflict", conflict).put("image", img).put("open", open).put("done", done).put("locked", locked);
+        for (String k : new String[]{"guests", "org", "stat", "me", "rsvp"}) if (m.has(k)) r.put(k, m.get(k));
         if (full) r.put("blocks", bl == null ? new JSONArray() : bl).put("base", c.optJSONObject("vv"));
         return r;
     }
@@ -561,11 +614,15 @@ public class Core {
             JSONObject p = n.optJSONObject("p");
             boolean ar = p != null && p.optBoolean("archived"), tr = trashed(n);
             if (tr && !uid().equals(n.getJSONObject("s").optString("owner"))) continue;
+            // EN: entries of imported calendars only appear in the calendar, the appointments and the search
+            // DE: Einträge eingelesener Kalender erscheinen nur im Kalender, bei den Terminen und in der Suche
+            // FR: les entrées des agendas importés n'apparaissent que dans l'agenda, les rendez-vous et la recherche
+            if (view.equals("notes") && (label == null || label.isEmpty()) && !n.getJSONObject("m").optString("cal").isEmpty() && n.getJSONObject("m").optLong("due") > 0) continue;
             if (view.equals("notes") && (ar || tr) || view.equals("archive") && (!ar || tr) || view.equals("trash") && !tr || view.equals("all") && tr
                     || view.equals("due") && (tr || n.getJSONObject("m").optLong("due") == 0)) continue;
             if (label != null && !label.isEmpty() && (p == null || !has(p.optJSONArray("labels"), label))) continue;
             if (words.length > 0 && !words[0].isEmpty()) {
-                String t = (n.getJSONObject("c").optString("title") + "\n" + Text.of(n.getJSONObject("c").optJSONArray("blocks")) + "\n"
+                String t = (n.getJSONObject("c").optString("title") + "\n" + text(n) + "\n" + n.getJSONObject("m").optString("place") + "\n"
                         + (p == null ? "" : String.valueOf(p.optJSONArray("labels")))).toLowerCase(Locale.GERMAN);
                 boolean ok = true;
                 for (String w : words) ok &= t.contains(w);
@@ -573,7 +630,11 @@ public class Core {
             }
             l.add(n);
         }
-        if (view.equals("due")) l.sort(Reminders.ORDER); else l.sort((a, b) -> Long.compare(ct(b), ct(a)));
+        if (view.equals("due")) {
+            Map<JSONObject, long[]> k = new IdentityHashMap<>();
+            for (JSONObject n : l) k.put(n, Reminders.key(n));
+            l.sort((a, b) -> { long[] x = k.get(a), y = k.get(b); return x[0] != y[0] ? Long.compare(x[0], y[0]) : Long.compare(x[1], y[1]); });
+        } else l.sort((a, b) -> Long.compare(ct(b), ct(a)));
         JSONArray r = new JSONArray();
         for (JSONObject n : l) r.put(flat(n, full));
         return r;
@@ -620,7 +681,7 @@ public class Core {
             java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMAN);
             for (int i = 0; i < l.length(); i++) {
                 JSONObject o = l.getJSONObject(i);
-                txt.append("=== ").append(o.optString("title")).append("  (").append(df.format(new Date(o.optLong("modified")))).append(")\n").append(o.optString("text")).append("\n\n");
+                txt.append("=== ").append(o.optString("title")).append("  (").append(df.format(new Date(o.optLong("modified")))).append(")\n").append(o.optBoolean("locked") ? "(mit Passwort geschützt)" : o.optString("text")).append("\n\n");
             }
         }
         ZipOutputStream z = new ZipOutputStream(os);
@@ -642,7 +703,7 @@ public class Core {
         ZipInputStream z = new ZipInputStream(is);
         for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
             if (e.getName().equals("notizen.json")) j = new JSONObject(new String(readAll(z), "UTF-8"));
-            else if (e.getName().startsWith("images/")) { byte[] d = readAll(z); if (mime(d) != null && blobId(d).equals(e.getName().substring(7))) putImage(d); }
+            else if (e.getName().startsWith("images/")) { byte[] d = readAll(z); if ((mime(d) != null || Lock.sealed(d)) && blobId(d).equals(e.getName().substring(7))) putBlob(d); }
         }
         if (j == null || !j.optString("app").equals("notizen")) throw new IllegalArgumentException("Das ist keine Sicherung dieser App");
         int neu = 0, alt = 0, same = 0;

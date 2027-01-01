@@ -188,7 +188,7 @@ public class Http {
      */
     static Res error(Exception e) {
         Res r = new Res();
-        r.code = e instanceof Err ? ((Err) e).code : e instanceof Sync.Refused ? ((Sync.Refused) e).code : e instanceof NoSuchElementException ? 404
+        r.code = e instanceof Err ? ((Err) e).code : e instanceof Sync.Refused ? ((Sync.Refused) e).code : e instanceof NoSuchElementException ? 404 : e instanceof Lock.Closed ? 423
                 : e instanceof IllegalArgumentException || e instanceof org.json.JSONException ? 400 : 500;
         if (r.code == 500) e.printStackTrace();
         String m = e instanceof ConnectException || e instanceof SocketTimeoutException || e instanceof NoRouteToHostException ? "Das andere Gerät ist nicht erreichbar" : String.valueOf(e.getMessage());

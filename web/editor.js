@@ -61,12 +61,12 @@ function blockEl(b) {
   const e = el('div.b'); e.dataset.t = b.t || 'p';
   if (b.t === 'img') {
     e.contentEditable = 'false'; e.dataset.img = b.img;
-    const i = el('img', { alt: tr('Bild'), src: '/api/v1/images/' + b.img, draggable: false });
+    const i = el('img', { alt: tr('Bild'), src: imgUrl(b.img), draggable: false });
     if (b.w) { i.style.width = b.w + '%'; e.dataset.w = b.w; }
     // EN: the picture often arrives shortly after the text
     // DE: das Bild kommt oft kurz nach dem Text
     // FR: l'image arrive souvent juste après le texte
-    i.onerror = () => { if (i.isConnected) setTimeout(() => { i.src = '/api/v1/images/' + b.img + '?' + Date.now(); }, 4000); };
+    i.onerror = () => { if (i.isConnected) setTimeout(() => { i.src = imgUrl(b.img) + (E.lock ? '&' : '?') + Date.now(); }, 4000); };
     e.append(i);
   } else { e.append(safe(b.h)); if (!e.childNodes.length) e.append(el('br')); }
   if (b.done) e.dataset.done = 1;

@@ -17,8 +17,8 @@ Ein Kern in Java und eine Oberfläche in HTML/JavaScript werden überall benutzt
 
 | Ordner | Inhalt |
 |---|---|
-| `core/de/notizen/` | `Core` Speicher, `Merge` Versionen und Zusammenführen, `Sync` Abgleich und Koppeln, `Reminders` Termine, `Api` und `Http` Server, `Text`, `Lang` |
-| `web/` | `app.js` Liste und Rahmen, `editor.js` Editor, `spell.js` + `spell/` Rechtschreibung, `termin.js` Termine und Kamera, `druck.js` Drucken, `settings.js` Dialoge, `i18n.js` Übersetzung, `icons.js`, `alt.js` (alte WebViews), `style.css` |
+| `core/de/notizen/` | `Core` Speicher, `Merge` Versionen und Zusammenführen, `Sync` Abgleich und Koppeln, `Reminders` Termine, `Ics` Kalenderdateien, `Lock` Notizen mit Passwort, `Api` und `Http` Server, `Text`, `Lang` |
+| `web/` | `app.js` Liste und Rahmen, `editor.js` Editor, `spell.js` + `spell/` Rechtschreibung, `termin.js` Termine und Kamera, `kalender.js` Kalender, Einladungen, Schriftgrößen, `modus.js` mit Server oder allein, `schloss.js` Notizen mit Passwort, `druck.js` Drucken, `settings.js` Dialoge, `i18n.js` Übersetzung, `icons.js`, `alt.js` (alte WebViews), `style.css` |
 | `web/dict/`, `web/lang/` | Wörterbücher und Sprachen (beide erzeugt) |
 | `android/` | `App` hält den Kern, `MainActivity` Fenster, `Bell` Erinnerungen, `SyncJob`, `LiveService`, `Wake`, `Bilder` Bildaustausch |
 | `linux/` | `Main.java` Start, `app/main.js` Fenster, `app/preload.js` Brücke |
@@ -62,6 +62,12 @@ Die Oberfläche spricht nur mit dem Kern auf dem eigenen Gerät. Außerhalb von 
 
 **Erinnerungen:** Der Termin wird im Teil `m` abgeglichen. Ob schon geklingelt wurde, merkt sich jedes Gerät selbst. Android stellt für die nächste einen genauen Wecker (`Bell`), Linux sieht alle paar Sekunden nach und zeigt eine Desktop-Meldung. Unter Linux muss das Programm dafür laufen, im Fenster oder im Hintergrund.
 
+**Kalender:** Jeder Termin ist eine Notiz, die Felder stehen im Teil `m`. `kalender.js` zeichnet Woche, Monat und Jahr, `Ics.java` liest und schreibt Dateien. Verwendet werden iCalendar (RFC 5545) und aus iTIP (RFC 5546) `REQUEST`, `REPLY`, `CANCEL` und `PUBLISH`. iMIP (RFC 6047) und CalDAV (RFC 4791/6638) sind nicht eingebaut: Die Datei geht über „Teilen“ an das Mailprogramm, die App braucht dadurch weder Mailkonto noch Server. Regeln, die die App nicht selbst wiederholen kann („letzter Freitag im Monat“, Ausnahmen), werden für ein Jahr zurück bis zwei Jahre voraus zu Einzelterminen.
+
+**Mit Server oder allein:** `settings.solo` ist `true` (nur dieses Gerät), `false` (gleicht ab) oder fehlt (noch nicht gewählt). Allein sendet der Kern nichts, antwortet nicht auf die Suche und weist Abgleiche ab (`Sync.solo`); Android plant keine Hintergrundaufträge. Kopplungen bleiben erhalten, neu Koppeln schaltet den Abgleich wieder ein. Ein Server meldet sich bei der Suche mit `"server":true`.
+
+**Notizen mit Passwort:** Im Teil `c` sind `blocks` dann leer, dazu kommt `lock`, eine Liste von Umschlägen. Jeder enthält die Absätze, verschlüsselt mit einem zufälligen Schlüssel der Notiz (AES-256-GCM), und diesen Schlüssel, verschlüsselt mit dem Passwort (PBKDF2-SHA256, 200 000 Runden). Auch die Bilder sind so verschlüsselt (Dateien beginnen mit `NZL1`); die lesbaren Dateien löscht jedes Gerät, sobald der Schutz dort ankommt. Der Abgleich braucht das Passwort nicht: Bei gleichzeitigen Änderungen bleiben alle Umschläge und werden erst beim Öffnen zusammengeführt. Der Schlüssel einer geöffneten Notiz liegt nur im Arbeitsspeicher, die Oberfläche kennt ihn über eine Marke und sperrt nach 5 Minuten ohne Eingabe. Titel, Farbe, Termin und Ort bleiben lesbar. Ältere Sicherungen enthalten den Text von vorher. Geräte mit einer Version vor 1.4 zeigen geschützte Notizen leer an.
+
 **Drucken:** `druck.js` misst jede Notiz im Browser aus. Bei 3 × 3 belegt sie 1, 2 oder 3 Felder einer Spalte; was nicht passt, geht in der nächsten Spalte weiter.
 
 ## Sprachen
@@ -84,6 +90,9 @@ Der deutsche Text ist der Schlüssel: `tr('Speichern')`. Text ändern oder ergä
 | `docker compose -f docker/compose.yml up -d --build` | Server |
 | `test/kern.sh` | Kern, Abgleich, Rechte, Termine, 1000 zufällige Änderungen |
 | `test/ui_test.py ORDNER a\|b`, `test/ui_neu.py ORDNER` | Oberfläche in Chromium, mit Bildschirmfotos |
+| `test/ui_kalender.py ORDNER` | Kalender, Einlesen, Einladung hin und zurück, Schriftgrößen |
+| `test/ui_schloss.py ORDNER` | Notizen mit Passwort am PC und am Handy |
+| `test/ui_modus.py ORDNER` | erster Start am Handy, mit und ohne Server |
 | `test/ui_lang.py ORDNER PORT fr en` | Sprachen: deutsche Reste, abgeschnittene Texte |
 | `test/api_test.sh ADRESSE PASSWORT` | API und Anmeldung eines Docker-Servers |
 | `test/ui_docker.py ORDNER`, `test/docker_sync.py PORT PASSWORT`, `test/firefox.py …` | Docker-Betrieb: Anmeldung und Passwort, zwei Handys über den Server, Firefox (nur mit leerem Testserver) |
